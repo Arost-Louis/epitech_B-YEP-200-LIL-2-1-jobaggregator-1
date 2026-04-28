@@ -24,21 +24,24 @@ SET character_set_connection = utf8mb4;
 
 CREATE TABLE IF NOT EXISTS user (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    firstname VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NOT NULL,
     real_name VARCHAR(255) NOT NULL,
     usage_name VARCHAR(255),
     password VARCHAR(60) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     birthdate DATE,
+    email_verified BOOLEAN DEFAULT false,
+    email_verify_token VARCHAR(255),
+    email_verify_expires DATETIME,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO user (firstname, real_name, usage_name, password, email, birthdate) VALUES
-('Lucas', 'Martin', 'lucas.m', 'Lucas@123', 'lucas.martin@example.com', '1998-04-12'),
-('Emma', 'Dubois', 'emma.d', 'EmmaSecure1', 'emma.dubois@example.com', '2000-09-25'),
-('Nathan', 'Lefevre', 'nathan.l', 'NathanPwd99', 'nathan.lefevre@example.com', '1995-01-30'),
-('Chloe', 'Moreau', 'chloe.m', 'ChloePass!', 'chloe.moreau@example.com', '1999-07-18'),
-('Hugo', 'Garcia', 'hugo.g', 'HugoTest2024', 'hugo.garcia@example.com', '1997-11-03');
+INSERT INTO user (name, real_name, usage_name, password, email, birthdate) VALUES
+('Lucas', 'Martin', '', 'Lucas@123', 'lucas.martin@example.com', '1998-04-12'),
+('Emma', 'Dubois', '', 'EmmaSecure1', 'emma.dubois@example.com', '2000-09-25'),
+('Nathan', 'Lefevre', '', 'NathanPwd99', 'nathan.lefevre@example.com', '1995-01-30'),
+('Chloe', 'Moreau', '', 'ChloePass!', 'chloe.moreau@example.com', '1999-07-18'),
+('Hugo', 'Garcia', '', 'HugoTest2024', 'hugo.garcia@example.com', '1997-11-03');
 
 
 

@@ -6,8 +6,8 @@ function Register() {
     const navigate = useNavigate();
 
     const [form, setForm] = useState({
-        firstname: "",
         name: "",
+        real_name: "",
         email: "",
         birthdate: "",
         password: "",
@@ -39,6 +39,7 @@ function Register() {
 
             if (data.success) {
 
+                alert("Compte créé. Vérifie ton email avant de te connecter.");
                 navigate("/login");
             } else {
                 alert(data.message || "Erreur serveur");
