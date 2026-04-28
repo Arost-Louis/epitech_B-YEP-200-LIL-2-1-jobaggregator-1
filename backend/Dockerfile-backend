@@ -4,7 +4,8 @@ WORKDIR /app
 
 COPY package*.json ./
 RUN npm install
-
+RUN npm install nodemailer
+RUN npm install @getbrevo/brevo
 COPY . .
 
 RUN chmod +x /app/server/wait-for.sh

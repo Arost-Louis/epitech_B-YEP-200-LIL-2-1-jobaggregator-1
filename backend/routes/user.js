@@ -1,3 +1,5 @@
+const nodemailer = require("nodemailer");// verification par mail
+const crypto = require("crypto");// verification par mail
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -7,6 +9,17 @@ require("dotenv").config();
 
 const router = express.Router();
 
+// verification par mail
+
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: Number(process.env.SMTP_PORT),
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+});
 
 router.options("/", (req, res) => res.sendStatus(200));
 
@@ -32,9 +45,14 @@ router.post("/register", async (req, res) => {
 
         const hashed = await bcrypt.hash(password, 10);
 
+        const verifyToken = crypto.randomBytes(32).toString("hex");
+        const verifyExpires = new Date(Date.now() + 60 * 60 * 1000); // 1h
+
         const [result] = await db.query(
-            "INSERT INTO user (name, real_name, password, email, birthdate) VALUES (?, ?, ?, ?, ?)",
-            [name, real_name, hashed, email, birthdate]
+            `INSERT INTO user 
+            (name, real_name, password, email, birthdate, email_verified, email_verify_token, email_verify_expires) 
+            VALUES (?, ?, ?, ?, ?, false, ?, ?)`,
+            [name, real_name, hashed, email, birthdate, verifyToken, verifyExpires]
         );
 
 // Permet de mettre le role user par défaut.
@@ -43,7 +61,26 @@ router.post("/register", async (req, res) => {
             "INSERT INTO role (user_id) VALUES (?)",
             [result.insertId]
         );
-        return res.json({ success: true, message: "Utilisateur créé ! " });
+
+
+        const verifyLink = `${process.env.BACKEND_URL}/verify-email?token=${verifyToken}`;
+
+        await transporter.sendMail({
+            from: `"Mon App" <${process.env.SMTP_FROM}>`,
+            to: email,
+            subject: "Vérifie ton email",
+            html: `
+                <h2>Bienvenue ${name}</h2>
+                <p>Clique sur ce lien pour vérifier ton compte :</p>
+                <a href="${verifyLink}">${verifyLink}</a>
+                <p>Ce lien expire dans 20 minutes.</p>
+            `,
+        });
+
+        return res.json({
+            success: true,
+            message: "Utilisateur créé. Vérifie ton email pour activer ton compte."
+        });
 
 
     } catch (err) {
@@ -51,6 +88,46 @@ router.post("/register", async (req, res) => {
         return res.status(500).json({ success: false, message: "Erreur serveur" });
     }
 });
+
+
+
+
+/* ===============================================================
+ *                      VERIFICATION MAIL
+ * =============================================================== */
+
+router.get("/verify-email", async (req, res) => {
+    const { token } = req.query;
+
+    if (!token) {
+        return res.status(400).send("Token manquant");
+    }
+
+    try {
+        const [users] = await db.query(
+            "SELECT id FROM user WHERE email_verify_token = ? AND email_verify_expires > NOW()",
+            [token]
+        );
+
+        if (users.length === 0) {
+            return res.status(400).send("Lien invalide ou expiré");
+        }
+
+        await db.query(
+            `UPDATE user 
+             SET email_verified = true, email_verify_token = NULL, email_verify_expires = NULL 
+             WHERE id = ?`,
+            [users[0].id]
+        );
+
+        return res.redirect(`${process.env.FRONTEND_URL}/login?verified=true`);
+
+    } catch (err) {
+        console.error(err);
+        return res.status(500).send("Erreur serveur");
+    }
+});
+
 
 /* ===============================================================
  *                           LOGIN 
@@ -68,6 +145,12 @@ router.post("/login", async (req, res) => {
             return res.status(404).json({ error: "User not found" });
 
         const user = users[0];
+
+        if (!user.email_verified) {
+            return res.status(403).json({
+                error: "Tu dois vérifier ton email avant de te connecter, penses à regarder tes spams =)"
+            });
+        }
 
         const valid = await bcrypt.compare(password, user.password);
         if (!valid)
