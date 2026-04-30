@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import NavBar from './Burger.tsx'
 
 function Register() {
     const navigate = useNavigate();
@@ -48,105 +47,113 @@ function Register() {
             alert("Erreur réseau");
         }
     };
-    
-    useEffect(() => {
-            const savedTheme = localStorage.getItem("theme");
-            if (savedTheme) {
-              document.documentElement.setAttribute("data-theme", savedTheme);
-            }
-          }, []);
 
     return (
         <div className="w-full flex flex-wrap justify-center gap-10">
+            <div className="w-[700px] h-auto relative z-0 overflow-hidden p-[3px] rounded-2xl before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#024B00,#08E400,#024B00)] before:animate-[spin_4s_linear_infinite]">
+                <div className="w-full h-full flex flex-col items-center bg-[#383838] p-5 rounded-2xl">
 
-            <div className="w-2/3 flex flex-col gap-4 my-15 bg-base-300 p-5 rounded-2xl">
-                <form className="gap-8 flex flex-col" onSubmit={handleRegister}>
-                    
-                    <div>
-                        Name
-                        <input
-                            name="name"
-                            type="text"
-                            className="input w-full"
-                            placeholder="Name"
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
+                    <form className="gap-8 w-full flex flex-col" onSubmit={handleRegister}>
+                        <div className="mx-auto text-[48px]">
+                            Inscription
+                        </div>
+                        <div className="flex flex-col w-[70%] mx-auto">
+                            Nom :
+                            <input
+                                name="name"
+                                type="text"
+                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                placeholder="Entrer le nom"
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
 
-                    <div>
-                        Real Name
-                        <input
-                            name="real_name"
-                            type="text"
-                            className="input w-full"
-                            placeholder="real name"
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
-                    
-                    <div>
-                        Mail
-                        <input
-                            name="email"
-                            type="email"
-                            className="input w-full"
-                            placeholder="Email"
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
+                        <div className="flex flex-col w-[70%] mx-auto">
+                            Prénom :
+                            <input
+                                name="real_name"
+                                type="text"
+                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                placeholder="Entrer le prenom"
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
 
-                    <div>
-                        Date of birth
-                        <input
-                            name="birthdate"
-                            type="date"
-                            className="input w-full"
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
+                        <div className="flex flex-col w-[70%] mx-auto">
+                            Prénom d'usage (facultatif):
+                            <input
+                                name="usage_name"
+                                type="text"
+                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                placeholder="Entrer le prenom d'usage"
+                                onChange={handleChange}
+                            />
+                        </div>
 
-                    <div>
-                        Password
-                        <input
-                            name="password"
-                            type="password"
-                            className="input w-full"
-                            placeholder="Password"
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
+                        <div className="flex flex-col w-[70%] mx-auto">
+                            E-mail :
+                            <input
+                                name="email"
+                                type="email"
+                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                placeholder="Entrer l'adresse mail"
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
 
-                    <div>
-                        Confirm password
-                        <input
-                            name="confirmPassword"
-                            type="password"
-                            className="input w-full"
-                            placeholder="Confirm Password"
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
+                        <div className="flex flex-col w-[70%] mx-auto">
+                            Date de naissance :
+                            <input
+                                name="birthdate"
+                                type="date"
+                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                placeholder="jj/mm/aaaa"
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
 
-                    <button className="btn btn-primary" type="submit">
-                        Sign up
-                    </button>
+                        <div className="flex flex-col w-[70%] mx-auto">
+                            Mot de passe :
+                            <input
+                                name="password"
+                                type="password"
+                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                placeholder="Entrer le Mot de passe"
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
 
-                    <button
-                        className="btn btn-primary"
-                        onClick={() => navigate("/login")}
-                        type="button"
-                    >
-                        Sign in
-                    </button>
-                </form>
+                        <div className="flex flex-col w-[70%] mx-auto">
+                            Confirmer Mot de passe :
+                            <input
+                                name="confirmPassword"
+                                type="password"
+                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px]"
+                                placeholder="Confirmer le Mot de passe"
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+
+                        <button className="flex mx-auto btn w-[50%] h-[55px] bg-[#057500] rounded-[20px] hover:!shadow-[0px_5px_10px_#057500] hover:scale-110 active:scale-95 transition-all duration-300" type="submit">
+                            Inscription
+                        </button>
+
+                        <div className="flex flex-col mx-auto text-center">
+                            Déja inscrit ?
+                            <button className="flex mx-auto btn btn-soft w-full m-2 bg-[#000000] rounded-[20px] hover:!shadow-[0px_5px_10px_#FFFFFF] transition-all duration-300" type="button" onClick={() => navigate("/login")}>
+                                Connexion
+                            </button>
+                        </div>
+                    </form>
+                </div >
             </div>
-        </div>
+        </div >
     );
 }
 

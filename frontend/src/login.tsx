@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import NavBar from './Burger.tsx';
 
 function Login() {
   const navigate = useNavigate();
@@ -11,11 +10,11 @@ function Login() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-          const savedTheme = localStorage.getItem("theme");
-          if (savedTheme) {
-            document.documentElement.setAttribute("data-theme", savedTheme);
-          }
-        }, []);
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+  }, []);
 
   function handleSubmit(event: { preventDefault: () => void; }) {
     event.preventDefault();
@@ -47,64 +46,68 @@ function Login() {
       });
   }
 
-  
+
 
   return (
-    <div className="w-full flex flex-wrap justify-center gap-10">
+    <div className="w-full flex flex-wrap justify-center gap-10 p-5 rounded-2xl">
+      <div className="w-[700px] h-[700px] relative z-0 overflow-hidden p-[3px] rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#024B00,#08E400,#024B00)] before:animate-[spin_4s_linear_infinite]">
+        <form onSubmit={handleSubmit} className="w-full h-full flex flex-col gap-4 bg-[#383838] rounded-[20px]">
 
-      <form onSubmit={handleSubmit} className="w-2/3 flex flex-col gap-4 my-15 bg-base-300 p-5 rounded-2xl">
 
-        <div className="gap-8 flex flex-col">
-
-          <div>
-            Email
-            <input
-              name="email"
-              type="text"
-              className="input w-full"
-              placeholder="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-
-          <div>
-            Password
-            <input
-              type="password"
-              className="input w-full"
-              placeholder="Password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-
-          <button type="submit" className="btn btn-primary" disabled={!canRetry}>
-            {canRetry ? "Sign in" : "Attendez 5 secondes..."}
-          </button>
-
-          {error && (
-            <div className="text-red-500 font-semibold text-center">
-              {error}
+          <div className="gap-8 flex flex-col">
+            <div className="mx-auto text-[48px]">
+              Connexion
             </div>
-          )}
 
-          <div>
-            Don't have an account yet?
-            <button
-              type="button"
-              className="btn btn-soft w-1/3 m-2"
-              onClick={() => navigate("/register")}
-            >
-              Sign up
+            <div className="flex flex-col w-[70%] mx-auto mt-[10%]">
+              E-mail :
+              <input
+                name="E-mail:"
+                type="text"
+                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                placeholder="Entrer l'adresse email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="flex flex-col w-[70%] mx-auto mb-[10%]">
+              Mot de passe :
+              <input
+                type="JeanDUDU59@"
+                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                placeholder="Entrer le Mot de passe"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            <button type="submit" className="flex mx-auto btn w-[50%] h-[55px] bg-[#057500] rounded-[20px] hover:!shadow-[0px_5px_10px_#057500] hover:scale-110 active:scale-95 transition-all duration-300" type="submit" disabled={!canRetry}>
+              {canRetry ? "Connexion" : "Attendez 5 secondes..."}
             </button>
-          </div>
 
-        </div>
-      </form>
-    </div>
+            {
+              error && (
+                <div className="text-red-500 font-semibold text-center">
+                  {error}
+                </div>
+              )
+            }
+
+            <div className="flex flex-col w-[70%] mx-auto text-center">
+              Pas encore inscrit ?
+              <button
+                type="button" className="flex mx-auto btn btn-soft w-[30%] m-2 bg-[#000000] rounded-[20px] hover:!shadow-[0px_5px_10px_#FFFFFF] transition-all duration-300" onClick={() => navigate("/register")}>
+                Inscription
+              </button>
+            </div>
+
+          </div >
+        </form>
+      </div>
+    </div >
   );
 }
 
