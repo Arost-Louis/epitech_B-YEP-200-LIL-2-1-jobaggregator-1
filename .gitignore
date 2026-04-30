@@ -5,4 +5,5 @@ node_modules/
 package.json
 vite.env.d.ts
 .env
+global.d.ts
 package-lock.json

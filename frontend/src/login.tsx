@@ -30,7 +30,7 @@ function Login() {
           localStorage.setItem("token", res.data.token);
         }
 
-        navigate("/home"); // a changer par rapport a la page
+        navigate("/landing"); // a changer par rapport a la page
       })
       .catch(err => {
         if (err.response && err.response.data.error) {
