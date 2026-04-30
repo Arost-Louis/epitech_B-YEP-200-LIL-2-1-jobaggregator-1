@@ -2,7 +2,7 @@ version: '3.8'
 services:
   backend:
     build:
-      context: ./backend
+      context: ./Site/backend
       dockerfile: Dockerfile-backend
     env_file:
       - .env
@@ -12,7 +12,7 @@ services:
       - database
   frontend:
     build:
-      context: ./frontend
+      context: ./Site/frontend
       dockerfile: Dockerfile-frontend
     ports:
       - "5173:5173"
