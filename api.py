@@ -1,10 +1,9 @@
 import requests
 import time
+import os
 
-API_KEY = "3b193884-bac7-4ae4-9b4a-3a202613c14c"
-
-
-url = "https://epi-api.welovedevs.com/v1"
+API_KEY = os.environ.get("API_KEY")
+API_URL = os.environ.get("API_URL")
 
 headers = {
     "X-API-Key": API_KEY

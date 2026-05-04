@@ -1,5 +1,7 @@
 import requests
 
+prompt = input("Pose ta question à l'IA : ")
+
 BASE_URL = "http://localhost:1234/v1"
 MODEL = "gemma-4-e4b"  # ou autre modèle chargé dans LM Studio
 
@@ -27,5 +29,5 @@ def ask_llm(prompt):
 
 
 # TEST
-rep = ask_llm("Explique moi ce qu'est Python")
+rep = ask_llm(prompt)
 print(rep)

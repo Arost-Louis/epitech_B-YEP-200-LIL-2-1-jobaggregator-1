@@ -1,8 +1,8 @@
 const mysql = require("mysql2/promise");
 const fetch = global.fetch || require("node-fetch");
 
-const API_KEY = "3b193884-bac7-4ae4-9b4a-3a202613c14c";
-const BASE_URL = "https://epi-api.welovedevs.com/v1";
+API_KEY = process.env.API_KEY
+BASE_URL = process.env.API_URL;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
