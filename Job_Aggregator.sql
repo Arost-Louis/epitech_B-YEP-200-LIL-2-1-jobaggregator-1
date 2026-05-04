@@ -61,21 +61,43 @@ VALUES ('admin', '1'),
 
 
 /* ===============================================================
- *                  TABLE OF ...
+ *                  TABLE OF JOB OFFER
  * =============================================================== */
 
-
-
-
-
-
-
-
+CREATE TABLE IF NOT EXISTS job_offer (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    companyId VARCHAR(255),
+    contractTypes ENUM('apprenticeship', 'fixedTerm', 'freelance', 'internship', 'partTime', 'permanent'),
+    createdAt BIGINT,
+    creatorId VARCHAR(255),
+    descriptionPreview TEXT,
+    details JSON,
+    helmetHandle VARCHAR(255),
+    globalId VARCHAR(255),
+    lastUpdate BIGINT,
+    publishDate BIGINT,
+    premium BOOLEAN,
+    profession JSON,
+    seoAlias VARCHAR(255),
+    skillList JSON,
+    status VARCHAR(255),
+    title VARCHAR(255),
+    smallCompany JSON,
+    geoloc JSON,
+    objectID VARCHAR(255),
+    formattedPlaces VARCHAR(255),
+    type VARCHAR(255),
+    application30Days BOOLEAN,
+    reference VARCHAR(255),
+    ranking INT,
+    analytics JSON
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 /* ===============================================================
  *                  TABLE OF ...
  * =============================================================== */
+
 
 
 
