@@ -9,9 +9,11 @@ RUN npm install @getbrevo/brevo
 COPY . .
 
 RUN chmod +x /app/server/wait-for.sh
+RUN chmod +x /app/server/startup.sh
 
 RUN apt-get update && apt-get install -y netcat-openbsd
 
-EXPOSE 3000
+ARG PORT
+EXPOSE ${PORT}
 
-CMD ["./server/wait-for.sh", "database", "node", "server/server.js"]
+CMD ["sh", "-c", "./server/wait-for.sh database $MYSQL_PORT /app/server/startup.sh"]
