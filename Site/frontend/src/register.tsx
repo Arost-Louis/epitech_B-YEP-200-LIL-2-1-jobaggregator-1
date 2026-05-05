@@ -28,7 +28,7 @@ function Register() {
         const { confirmPassword, ...toSend } = form;
 
         try {
-            const res = await fetch("http://localhost:3000/register", {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/register`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(toSend),

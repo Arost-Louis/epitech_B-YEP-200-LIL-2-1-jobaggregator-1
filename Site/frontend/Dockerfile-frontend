@@ -10,6 +10,7 @@ RUN chmod -R +x node_modules/.bin
 
 COPY . .
 
-EXPOSE 5173
+ARG FRONTEND_PORT
+EXPOSE ${FRONTEND_PORT}
 
 CMD ["npm","start"]

@@ -1,21 +1,26 @@
-version: '3.8'
 services:
   backend:
     build:
       context: ./Site/backend
       dockerfile: Dockerfile-backend
+      args:
+        PORT: ${PORT}
     env_file:
       - .env
     ports:
-      - "3000:3000"
+      - "${PORT}:${PORT}"
     depends_on:
       - database
   frontend:
     build:
       context: ./Site/frontend
       dockerfile: Dockerfile-frontend
+      args:
+        FRONTEND_PORT: ${FRONTEND_PORT}
+    env_file:
+      - .env
     ports:
-      - "5173:5173"
+      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
     depends_on:
       - backend
 

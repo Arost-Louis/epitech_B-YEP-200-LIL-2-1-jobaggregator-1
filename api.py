@@ -1,6 +1,9 @@
 import requests
 import time
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 API_KEY = os.environ.get("API_KEY")
 API_URL = os.environ.get("API_URL")
@@ -19,12 +22,10 @@ while True:
         "size": 100
     }
 
-    response = requests.get(url, headers=headers, params=params)
+    response = requests.get(API_URL, headers=headers, params=params)
 
-    # 🔥 DEBUG propre
     print(f"Page {page} - Status:", response.status_code)
 
-    # ❌ gestion erreurs
     if response.status_code != 200:
         print("Erreur API :", response.text)
         break
@@ -46,7 +47,6 @@ while True:
 
     page += 1
 
-    # ⚠️ IMPORTANT: respect API limit
     time.sleep(1)
 
 print("\nContract types trouvés :\n")
