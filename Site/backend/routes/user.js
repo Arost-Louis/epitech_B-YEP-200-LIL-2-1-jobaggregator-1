@@ -27,7 +27,7 @@ router.options("/", (req, res) => res.sendStatus(200));
  *                          REGISTER 
  * =============================================================== */
 router.post("/register", async (req, res) => {
-    const { name, real_name, email, birthdate, password } = req.body;
+    const { name, real_name, usage_name, email, birthdate, password } = req.body;
 
     if (!name || !real_name || !email || !birthdate || !password) {
         return res.status(400).json({ success: false, message: "Champs manquants" });
@@ -49,10 +49,10 @@ router.post("/register", async (req, res) => {
         const verifyExpires = new Date(Date.now() + 60 * 60 * 1000); // 1h
 
         const [result] = await db.query(
-            `INSERT INTO user 
-            (name, real_name, password, email, birthdate, email_verified, email_verify_token, email_verify_expires) 
-            VALUES (?, ?, ?, ?, ?, false, ?, ?)`,
-            [name, real_name, hashed, email, birthdate, verifyToken, verifyExpires]
+            `INSERT INTO user
+            (name, real_name, usage_name, password, email, birthdate, email_verified, email_verify_token, email_verify_expires)
+            VALUES (?, ?, ?, ?, ?, ?, false, ?, ?)`,
+            [name, real_name, usage_name || null, hashed, email, birthdate, verifyToken, verifyExpires]
         );
 
 // Permet de mettre le role user par défaut.
@@ -66,7 +66,7 @@ router.post("/register", async (req, res) => {
         const verifyLink = `${process.env.BACKEND_URL}/verify-email?token=${verifyToken}`;
 
         await transporter.sendMail({
-            from: `"Mon App" <${process.env.SMTP_FROM}>`,
+            from: `"EpiJob" <${process.env.SMTP_FROM}>`,
             to: email,
             subject: "Vérifie ton email",
             html: `
@@ -179,7 +179,7 @@ router.post("/login", async (req, res) => {
 router.get("/user", auth, async (req, res) => {
     try {
         const [rows] = await db.query(
-            "SELECT id, name, real_name, email, birthdate FROM user WHERE id = ?",
+            "SELECT id, name, real_name, usage_name, email, birthdate FROM user WHERE id = ?",
             [req.user.id]
         );
 
