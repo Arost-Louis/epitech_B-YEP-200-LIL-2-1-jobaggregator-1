@@ -23,14 +23,14 @@ function Login() {
 
     setError("");
 
-    axios.post("http://localhost:3000/login", { email, password })
+    axios.post(`${import.meta.env.VITE_BACKEND_URL}/login`, { email, password })
       .then(res => {
 
         if (res.data.token) {
           localStorage.setItem("token", res.data.token);
         }
 
-        navigate("/landing"); // a changer par rapport a la page
+        navigate("/landing"); 
       })
       .catch(err => {
         if (err.response && err.response.data.error) {
@@ -84,7 +84,7 @@ function Login() {
               />
             </div>
 
-            <button type="submit" className="flex mx-auto btn w-[50%] h-[55px] bg-[#057500] rounded-[20px] hover:!shadow-[0px_5px_10px_#057500] hover:scale-110 active:scale-95 transition-all duration-300" type="submit" disabled={!canRetry}>
+            <button type="submit" className="flex mx-auto btn w-[50%] h-[55px] bg-[#057500] rounded-[20px] hover:!shadow-[0px_5px_10px_#057500] hover:scale-110 active:scale-95 transition-all duration-300" disabled={!canRetry}>
               {canRetry ? "Connexion" : "Attendez 5 secondes..."}
             </button>
 

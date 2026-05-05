@@ -43,9 +43,9 @@ router.post("/register", async (req, res) => {
             return res.status(409).json({ success: false, message: "Email déjà utilisé" });
         }
 
-        const hashed = await bcrypt.hash(password, 10);
+        const hashed = await bcrypt.hash(password, parseInt(process.env.COUNT));
 
-        const verifyToken = crypto.randomBytes(32).toString("hex");
+        const verifyToken = crypto.randomBytes(parseInt(process.env.RANDOM)).toString("hex");
         const verifyExpires = new Date(Date.now() + 60 * 60 * 1000); // 1h
 
         const [result] = await db.query(
@@ -65,12 +65,14 @@ router.post("/register", async (req, res) => {
 
         const verifyLink = `${process.env.BACKEND_URL}/verify-email?token=${verifyToken}`;
 
+        const prenom = usage_name || real_name; // Renvoie le prénom de la personne pour la vérification par mail
+
         await transporter.sendMail({
             from: `"EpiJob" <${process.env.SMTP_FROM}>`,
             to: email,
             subject: "Vérifie ton email",
             html: `
-                <h2>Bienvenue ${name}</h2>
+                <h2>Bienvenue ${name} ${prenom}</h2>
                 <p>Clique sur ce lien pour vérifier ton compte :</p>
                 <a href="${verifyLink}">${verifyLink}</a>
                 <p>Ce lien expire dans 20 minutes.</p>

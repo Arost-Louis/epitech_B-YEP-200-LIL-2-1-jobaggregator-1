@@ -7,11 +7,11 @@ app.use(cors());
 app.use(express.json());
 
 const db = mysql.createConnection({
-    host: process.env.DB_HOST || "database",   
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "root",
-    database: process.env.DB_NAME || "JobAggregator",
-    port: 3306
+    host: process.env.MYSQL_HOST,
+    user: process.env.MYSQL_USER,
+    password: process.env.MYSQL_PASSWORD,
+    database: process.env.MYSQL_DATABASE,
+    port: Number(process.env.MYSQL_PORT),
 });
 
 db.connect(err => {
@@ -58,7 +58,7 @@ app.get("/users", (req, res) => {
     });
 });
 
-const port = 3000;
-app.listen(port, () => {
-    console.log(`🚀 Backend Docker lancé sur http://localhost:${port}`);
+const PORT = Number(process.env.PORT);
+app.listen(PORT, () => {
+    console.log(`🚀 Backend Docker lancé sur http://localhost:${PORT}`);
 });
