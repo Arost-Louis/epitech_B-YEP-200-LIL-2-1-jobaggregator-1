@@ -75,7 +75,7 @@ function Login() {
             <div className="flex flex-col w-[70%] mx-auto mb-[10%]">
               Mot de passe :
               <input
-                type="JeanDUDU59@"
+                type="password"
                 className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
                 placeholder="Entrer le Mot de passe"
                 required

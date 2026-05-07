@@ -43,6 +43,20 @@ router.post("/register", async (req, res) => {
             return res.status(409).json({ success: false, message: "Email déjà utilisé" });
         }
 
+
+        
+        if (password.length < 8)
+            return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins 8 caractères" });
+        if (!/[A-Z]/.test(password))
+            return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins une majuscule" });
+        if (!/[0-9]/.test(password))
+            return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins un chiffre" });
+        if (!/[^a-zA-Z0-9]/.test(password))
+            return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins un caractère spécial" });
+
+
+
+
         const hashed = await bcrypt.hash(password, parseInt(process.env.COUNT));
 
         const verifyToken = crypto.randomBytes(parseInt(process.env.RANDOM)).toString("hex");
@@ -54,6 +68,9 @@ router.post("/register", async (req, res) => {
             VALUES (?, ?, ?, ?, ?, ?, false, ?, ?)`,
             [name, real_name, usage_name || null, hashed, email, birthdate, verifyToken, verifyExpires]
         );
+
+
+
 
 // Permet de mettre le role user par défaut.
 // On pourra modifié cela par la suite avec des demandes pour vérification.
