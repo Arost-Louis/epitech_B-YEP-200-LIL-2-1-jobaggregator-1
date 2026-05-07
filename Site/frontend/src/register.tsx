@@ -49,12 +49,12 @@ function Register() {
     };
 
     return (
-        <div className="w-full flex flex-wrap justify-center gap-10">
-            <div className="w-[700px] h-auto relative z-0 overflow-hidden p-[3px] rounded-2xl before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#024B00,#08E400,#024B00)] before:animate-[spin_4s_linear_infinite]">
+        <div className="w-full h-full flex flex-wrap justify-center gap-10">
+            <div className="w-[700px] h-full relative z-0 overflow-hidden p-[2px] rounded-2xl before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
                 <div className="w-full h-full flex flex-col items-center bg-[#383838] p-5 rounded-2xl">
 
                     <form className="gap-8 w-full flex flex-col" onSubmit={handleRegister}>
-                        <div className="mx-auto text-[48px]">
+                        <div className="mx-auto font-bold text-[#e6ebff] text-[48px]">
                             Inscription
                         </div>
                         <div className="flex flex-col w-[70%] mx-auto">
@@ -62,7 +62,7 @@ function Register() {
                             <input
                                 name="name"
                                 type="text"
-                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                className="input w-full bg-[#e6ebff] text-[#000000] rounded-[20px] mx-auto"
                                 placeholder="Entrer le nom"
                                 onChange={handleChange}
                                 required
@@ -74,7 +74,7 @@ function Register() {
                             <input
                                 name="real_name"
                                 type="text"
-                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                className="input w-full bg-[#e6ebff] text-[#000000] rounded-[20px] mx-auto"
                                 placeholder="Entrer le prenom"
                                 onChange={handleChange}
                                 required
@@ -86,7 +86,7 @@ function Register() {
                             <input
                                 name="usage_name"
                                 type="text"
-                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                className="input w-full bg-[#e6ebff] text-[#000000] rounded-[20px] mx-auto"
                                 placeholder="Entrer le prenom d'usage"
                                 onChange={handleChange}
                             />
@@ -97,7 +97,7 @@ function Register() {
                             <input
                                 name="email"
                                 type="email"
-                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                className="input w-full bg-[#e6ebff] text-[#000000] rounded-[20px] mx-auto"
                                 placeholder="Entrer l'adresse mail"
                                 onChange={handleChange}
                                 required
@@ -109,7 +109,7 @@ function Register() {
                             <input
                                 name="birthdate"
                                 type="date"
-                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                className="input w-full bg-[#e6ebff] text-[#000000] rounded-[20px] mx-auto"
                                 placeholder="jj/mm/aaaa"
                                 onChange={handleChange}
                                 required
@@ -121,7 +121,7 @@ function Register() {
                             <input
                                 name="password"
                                 type="password"
-                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                                className="input w-full bg-[#e6ebff] text-[#000000] rounded-[20px] mx-auto"
                                 placeholder="Entrer le Mot de passe"
                                 onChange={handleChange}
                                 required
@@ -133,14 +133,14 @@ function Register() {
                             <input
                                 name="confirmPassword"
                                 type="password"
-                                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px]"
+                                className="input w-full bg-[#e6ebff] text-[#000000] rounded-[20px]"
                                 placeholder="Confirmer le Mot de passe"
                                 onChange={handleChange}
                                 required
                             />
                         </div>
 
-                        <button className="flex mx-auto btn w-[50%] h-[55px] bg-[#057500] rounded-[20px] hover:!shadow-[0px_5px_10px_#057500] hover:scale-110 active:scale-95 transition-all duration-300" type="submit">
+                        <button className="flex mx-auto btn w-[50%] h-[55px] bg-[#012ec9] text-[#FFFFFF] rounded-[20px] hover:!shadow-[0px_5px_10px_#012397] hover:scale-110 active:scale-95 transition-all duration-300" type="submit">
                             Inscription
                         </button>
 
