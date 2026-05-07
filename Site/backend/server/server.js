@@ -15,15 +15,25 @@ const app = express();
 
 const rateLimit = require("express-rate-limit");
 
-
+// Permet d'éviter / limiter les tentatives de brutforce
 const loginLimiter = rateLimit({
   windowMs: 5 * 1000,
-  max: 1,
+  max: 3,
   message: { error: "Trop de tentatives, attendez 5 secondes" }
 });
 
+
+// Permet d'éviter la création de trop de compte sur la même IP
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: { error: "Trop d'inscriptions, attendez 1 heure" }
+});
+
+
+
 app.use(cors({
-  origin: "*",
+  origin: process.env.FRONTEND_URL,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
@@ -33,7 +43,21 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json());
+
+app.use((req, res, next) => {
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-XSS-Protection", "1; mode=block");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
+
+app.use(express.json({ limit: "10kb" }));
+
+app.use("/login", loginLimiter);
+app.use("/register", registerLimiter);
+
+
 
 
 
