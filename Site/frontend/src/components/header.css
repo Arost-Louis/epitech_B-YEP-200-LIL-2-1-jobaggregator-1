@@ -1,0 +1,21 @@
+.head {
+    display: flex;
+    height: 150px;
+    width: 100%;
+    flex-direction: column;
+    justify-content:center ;
+    align-items: center;
+    background-color: transparent;
+}
+
+.head-info {
+    height: 99%;
+    width: 100%;
+}
+
+.head-line{
+    display: flex;
+    height: 1%;
+    width: 98%;
+    background-color: rgb(67, 67, 67);
+}
