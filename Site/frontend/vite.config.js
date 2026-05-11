@@ -10,7 +10,13 @@ export default defineConfig({
   ],
   server: {
     host: true,
-    port: 5173,
+    port: process.env.FRONTEND_PORT,
     strictPort: true,
+    watch: {
+      usePolling: true,
+    },
+    hmr: {
+      clientPort: process.env.FRONTEND_PORT,
+    },
   }
 })

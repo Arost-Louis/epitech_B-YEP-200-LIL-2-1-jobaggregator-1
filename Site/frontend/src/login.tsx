@@ -23,14 +23,14 @@ function Login() {
 
     setError("");
 
-    axios.post("http://localhost:3000/login", { email, password })
+    axios.post(`${import.meta.env.VITE_BACKEND_URL}/login`, { email, password })
       .then(res => {
 
         if (res.data.token) {
           localStorage.setItem("token", res.data.token);
         }
 
-        navigate("/landing"); // a changer par rapport a la page
+        navigate("/landing"); 
       })
       .catch(err => {
         if (err.response && err.response.data.error) {

@@ -27,7 +27,7 @@ router.options("/", (req, res) => res.sendStatus(200));
  *                          REGISTER 
  * =============================================================== */
 router.post("/register", async (req, res) => {
-    const { name, real_name, email, birthdate, password } = req.body;
+    const { name, real_name, usage_name, email, birthdate, password } = req.body;
 
     if (!name || !real_name || !email || !birthdate || !password) {
         return res.status(400).json({ success: false, message: "Champs manquants" });
@@ -43,17 +43,34 @@ router.post("/register", async (req, res) => {
             return res.status(409).json({ success: false, message: "Email déjà utilisé" });
         }
 
-        const hashed = await bcrypt.hash(password, 10);
 
-        const verifyToken = crypto.randomBytes(32).toString("hex");
+        
+        if (password.length < 8)
+            return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins 8 caractères" });
+        if (!/[A-Z]/.test(password))
+            return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins une majuscule" });
+        if (!/[0-9]/.test(password))
+            return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins un chiffre" });
+        if (!/[^a-zA-Z0-9]/.test(password))
+            return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins un caractère spécial" });
+
+
+
+
+        const hashed = await bcrypt.hash(password, parseInt(process.env.COUNT));
+
+        const verifyToken = crypto.randomBytes(parseInt(process.env.RANDOM)).toString("hex");
         const verifyExpires = new Date(Date.now() + 60 * 60 * 1000); // 1h
 
         const [result] = await db.query(
-            `INSERT INTO user 
-            (name, real_name, password, email, birthdate, email_verified, email_verify_token, email_verify_expires) 
-            VALUES (?, ?, ?, ?, ?, false, ?, ?)`,
-            [name, real_name, hashed, email, birthdate, verifyToken, verifyExpires]
+            `INSERT INTO user
+            (name, real_name, usage_name, password, email, birthdate, email_verified, email_verify_token, email_verify_expires)
+            VALUES (?, ?, ?, ?, ?, ?, false, ?, ?)`,
+            [name, real_name, usage_name || null, hashed, email, birthdate, verifyToken, verifyExpires]
         );
+
+
+
 
 // Permet de mettre le role user par défaut.
 // On pourra modifié cela par la suite avec des demandes pour vérification.
@@ -65,12 +82,14 @@ router.post("/register", async (req, res) => {
 
         const verifyLink = `${process.env.BACKEND_URL}/verify-email?token=${verifyToken}`;
 
+        const prenom = usage_name || real_name; // Renvoie le prénom de la personne pour la vérification par mail
+
         await transporter.sendMail({
-            from: `"Mon App" <${process.env.SMTP_FROM}>`,
+            from: `"EpiJob" <${process.env.SMTP_FROM}>`,
             to: email,
             subject: "Vérifie ton email",
             html: `
-                <h2>Bienvenue ${name}</h2>
+                <h2>Bienvenue ${name} ${prenom}</h2>
                 <p>Clique sur ce lien pour vérifier ton compte :</p>
                 <a href="${verifyLink}">${verifyLink}</a>
                 <p>Ce lien expire dans 20 minutes.</p>
@@ -179,7 +198,7 @@ router.post("/login", async (req, res) => {
 router.get("/user", auth, async (req, res) => {
     try {
         const [rows] = await db.query(
-            "SELECT id, name, real_name, email, birthdate FROM user WHERE id = ?",
+            "SELECT id, name, real_name, usage_name, email, birthdate FROM user WHERE id = ?",
             [req.user.id]
         );
 
