@@ -25,6 +25,7 @@
 .head-buttons{
     width: 40%;
     margin-right: 5%;
+    font-size: 1.3rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
