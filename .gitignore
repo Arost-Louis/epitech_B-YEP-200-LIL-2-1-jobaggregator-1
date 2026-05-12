@@ -2,15 +2,10 @@ frontend-package/
 backend-package/
 node_modules/
 
-
-
-
 vite.env.d.ts
 .env
 .venv/
 global.d.ts
-
-
 
 .outlook_session
 .sessions

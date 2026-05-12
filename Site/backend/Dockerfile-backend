@@ -3,6 +3,7 @@ FROM node:22
 WORKDIR /app
 
 COPY package*.json ./
+RUN ls -la
 RUN npm install
 RUN npm install nodemailer
 RUN npm install @getbrevo/brevo

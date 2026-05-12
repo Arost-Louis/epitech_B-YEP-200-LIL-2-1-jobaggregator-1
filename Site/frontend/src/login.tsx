@@ -50,12 +50,12 @@ function Login() {
 
   return (
     <div className="w-full flex flex-wrap justify-center gap-10 p-5 rounded-2xl">
-      <div className="w-[700px] h-[700px] relative z-0 overflow-hidden p-[3px] rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#024B00,#08E400,#024B00)] before:animate-[spin_4s_linear_infinite]">
+      <div className="w-[700px] h-[700px] relative z-0 overflow-hidden p-[2px] rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
         <form onSubmit={handleSubmit} className="w-full h-full flex flex-col gap-4 bg-[#383838] rounded-[20px]">
 
 
           <div className="gap-8 flex flex-col">
-            <div className="mx-auto text-[48px]">
+            <div className="mx-auto font-bold text-[#e6ebff] text-[48px]">
               Connexion
             </div>
 
@@ -64,7 +64,7 @@ function Login() {
               <input
                 name="E-mail:"
                 type="text"
-                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                className="input w-full bg-[#e6ebff] text-[#000000] rounded-[20px] mx-auto"
                 placeholder="Entrer l'adresse email"
                 required
                 value={email}
@@ -76,7 +76,7 @@ function Login() {
               Mot de passe :
               <input
                 type="password"
-                className="input w-full bg-[#EAFFE9] text-[#000000] rounded-[20px] mx-auto"
+                className="input w-full bg-[#e6ebff] text-[#000000] rounded-[20px] mx-auto"
                 placeholder="Entrer le Mot de passe"
                 required
                 value={password}
@@ -84,7 +84,7 @@ function Login() {
               />
             </div>
 
-            <button type="submit" className="flex mx-auto btn w-[50%] h-[55px] bg-[#057500] rounded-[20px] hover:!shadow-[0px_5px_10px_#057500] hover:scale-110 active:scale-95 transition-all duration-300" disabled={!canRetry}>
+            <button type="submit" className="flex mx-auto btn w-[50%] h-[55px] bg-[#012ec9] rounded-[20px] hover:!shadow-[0px_5px_10px_#012397] hover:scale-110 active:scale-95 transition-all duration-300" type="submit" disabled={!canRetry}>
               {canRetry ? "Connexion" : "Attendez 5 secondes..."}
             </button>
 

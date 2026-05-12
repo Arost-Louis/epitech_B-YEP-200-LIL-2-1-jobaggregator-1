@@ -8,6 +8,10 @@ import Register from './register.tsx'
 import Landing from './components/LandingPage.tsx'
 import ForgotPassword from './ForgotPassword.tsx'
 import ResetPassword from './ResetPassword.tsx'
+import Login from './login.tsx';
+import Register from './register.tsx';
+import Landing from './LandingPage.tsx';
+import Account from "./account.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -20,6 +24,7 @@ createRoot(document.getElementById("root")!).render(
   <Route path="/forgot-password" element={<ForgotPassword />} />
   <Route path="/reset-password" element={<ResetPassword />} />
 
+  <Route path="/account" element={<Account />} />
 
 </Routes>
 

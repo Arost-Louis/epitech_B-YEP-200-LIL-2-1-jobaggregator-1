@@ -23,6 +23,9 @@ services:
       - "${FRONTEND_PORT}:${FRONTEND_PORT}"
     depends_on:
       - backend
+    volumes:
+      - ./Site/frontend:/app
+      - /app/node_modules
 
   database:
     image: mysql:8
@@ -40,5 +43,4 @@ services:
     
 volumes:
   db_data:
-
 
