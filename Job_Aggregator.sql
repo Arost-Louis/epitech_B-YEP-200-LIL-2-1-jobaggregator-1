@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS user (
     email_verified BOOLEAN DEFAULT false,
     email_verify_token VARCHAR(255),
     email_verify_expires DATETIME,
+    reset_token VARCHAR(255),
+    reset_expires DATETIME,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -87,18 +89,23 @@ CREATE TABLE IF NOT EXISTS job_offer (
 
 
 /* ===============================================================
- *                  TABLE OF ...
+ *                  TABLE OF Favorite Job
  * =============================================================== */
 
 
-
+CREATE TABLE IF NOT EXISTS fav_job_offer (
+    job_offer_id INT NOT NULL,
+    USER_ID INT NOT NULL,
+    FOREIGN KEY (USER_ID) REFERENCES user(id) ON DELETE CASCADE,
+    FOREIGN KEY (job_offer_id) REFERENCES job_offer(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 
 
 
  /* ===============================================================
- *                  TABLE OF ...
+ *                  TABLE OF Job 
  * =============================================================== */
 
 
