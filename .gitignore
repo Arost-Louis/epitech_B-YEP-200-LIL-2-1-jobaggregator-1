@@ -2,8 +2,9 @@ frontend-package/
 backend-package/
 node_modules/
 
-package.json
 vite.env.d.ts
 .env
 global.d.ts
-package-lock.json
+
+.outlook_session
+.sessions
