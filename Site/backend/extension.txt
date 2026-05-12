@@ -1,3 +1,36 @@
-Dans backend : 
-    npm i express mysql2 bcrypt jsonwebtoken dotenv
-    
+=== BACKEND (Site/backend/package.json) ===
+
+    npm install
+
+    Packages installés :
+        express             ^4.18.2   - Serveur HTTP / routeur
+        mysql2              ^3.6.5    - Connexion à la base de données MySQL
+        bcryptjs            ^2.4.3    - Hashage des mots de passe
+        jsonwebtoken        ^9.0.2    - Authentification JWT
+        dotenv              ^16.4.5   - Variables d'environnement (.env)
+        cors                ^2.8.5    - Gestion des CORS
+        express-rate-limit  ^7.1.5    - Limitation du nombre de requêtes
+        nodemailer          ^6.9.8    - Envoi d'emails via SMTP
+        @getbrevo/brevo     ^3.0.0    - API Brevo (emailing)
+
+
+
+=== FRONTEND (Site/frontend/package.json) ===
+
+    npm install
+
+    Packages installés :
+        react               ^18.2.0   - Librairie UI React
+        react-dom           ^18.2.0   - Rendu React dans le DOM
+        react-router-dom    ^6.22.0   - Routing côté client
+        axios               ^1.6.7    - Requêtes HTTP
+        daisyui             ^5.0.0    - Composants UI (Tailwind)
+
+    Dev dependencies :
+        vite                ^5.1.0    - Bundler / serveur de dev
+        typescript          ^5.3.3    - Typage statique
+        tailwindcss         ^4.0.0    - Framework CSS utilitaire
+        @tailwindcss/vite   ^4.0.0    - Plugin Vite pour Tailwind
+        @vitejs/plugin-react         ^4.2.1  - Plugin Vite pour React
+        @types/react        ^18.2.55  - Types TypeScript pour React
+        @types/react-dom    ^18.2.19  - Types TypeScript pour React DOM
