@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const { db } = require("../db.js");
 require("dotenv").config();
 
 
@@ -22,4 +23,23 @@ function auth(req, res, next) {
     }
 }
 
-module.exports = { auth };
+
+/* ========================================================================================
+ *                       VERIFIER ROLE ADMIN
+ * ======================================================================================== */
+
+async function adminAuth(req, res, next) {
+    try {
+        const [rows] = await db.query(
+            "SELECT role FROM role WHERE user_id = ? AND role = 'admin'",
+            [req.user.id]
+        );
+        if (rows.length === 0)
+            return res.status(403).json({ error: "Accès refusé : admin requis" });
+        next();
+    } catch (err) {
+        res.status(500).json({ error: "Erreur serveur" });
+    }
+}
+
+module.exports = { auth, adminAuth };

@@ -96,11 +96,20 @@ function Login() {
               )
             }
 
-            <div className="flex flex-col w-[70%] mx-auto text-center">
-              Pas encore inscrit ?
+            <div className="flex flex-col w-[70%] mx-auto text-center gap-2">
+              <div>
+                Pas encore inscrit ?
+                <button
+                  type="button" className="flex mx-auto btn btn-soft w-[30%] m-2 bg-[#000000] rounded-[20px] hover:!shadow-[0px_5px_10px_#FFFFFF] transition-all duration-300" onClick={() => navigate("/register")}>
+                  Inscription
+                </button>
+              </div>
               <button
-                type="button" className="flex mx-auto btn btn-soft w-[30%] m-2 bg-[#000000] rounded-[20px] hover:!shadow-[0px_5px_10px_#FFFFFF] transition-all duration-300" onClick={() => navigate("/register")}>
-                Inscription
+                type="button"
+                className="text-sm text-gray-400 hover:text-white underline transition-colors duration-200"
+                onClick={() => navigate("/forgot-password")}
+              >
+                Mot de passe oublié ?
               </button>
             </div>
 
