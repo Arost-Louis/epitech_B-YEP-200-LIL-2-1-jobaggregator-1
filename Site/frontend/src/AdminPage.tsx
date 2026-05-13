@@ -23,7 +23,7 @@ function Admin() {
   const [jobs, setJobs] = useState<JobOffer[]>([]);
 
   const token = localStorage.getItem("token");
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const VITE_BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
   useEffect(() => {
     const fetchData = async () => {
@@ -31,10 +31,10 @@ function Admin() {
       try {
         const headers = { Authorization: `Bearer ${token}` };
         
-        const usersRes = await fetch(`${API_URL}/admin/users`, { headers });
+        const usersRes = await fetch(`${VITE_BACKEND_URL}/admin/users`, { headers });
         if (usersRes.ok) setUsers(await usersRes.json());
         
-        const jobsRes = await fetch(`${API_URL}/admin/jobs`, { headers });
+        const jobsRes = await fetch(`${VITE_BACKEND_URL}/admin/jobs`, { headers });
         if (jobsRes.ok) setJobs(await jobsRes.json());
       } catch (error) {
         console.error(error);
@@ -57,7 +57,7 @@ function Admin() {
     if(window.confirm("Confirmer la suppression ?")) {
       const endpoint = activeTab === 'users' ? `/admin/users/${id}` : `/admin/jobs/${id}`;
       try {
-        const res = await fetch(`${API_URL}${endpoint}`, {
+        const res = await fetch(`${VITE_BACKEND_URL}${endpoint}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${token}` }
         });
