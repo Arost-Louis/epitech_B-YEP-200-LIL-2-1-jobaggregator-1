@@ -9,6 +9,12 @@ require("dotenv").config();
 
 const router = express.Router();
 
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
+
+
 // verification par mail
 
 const transporter = nodemailer.createTransport({
@@ -22,6 +28,13 @@ const transporter = nodemailer.createTransport({
 });
 
 router.options("/", (req, res) => res.sendStatus(200));
+
+
+
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
 
 /* ===============================================================
  *                          REGISTER 
@@ -148,6 +161,12 @@ router.get("/verify-email", async (req, res) => {
 });
 
 
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
+
+
 /* ===============================================================
  *                           LOGIN 
  * =============================================================== */
@@ -192,6 +211,113 @@ router.post("/login", async (req, res) => {
     }
 });
 
+
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
+
+
+/* ===============================================================
+ *                       MOT DE PASSE OUBLIÉ
+ * =============================================================== */
+router.post("/forgot-password", async (req, res) => {
+    const { email } = req.body;
+
+    if (!email)
+        return res.status(400).json({ success: false, message: "Email manquant" });
+
+    try {
+        const [users] = await db.query("SELECT id, name, real_name, usage_name FROM user WHERE email = ?", [email]);
+
+        if (users.length === 0)
+            return res.json({ success: true, message: "Si cette adresse e-mail existe, un lien a été envoyé. Si vous ne le recevez pas, veuillez vérifier que l’adresse e-mail saisie est correcte." });
+
+        const user = users[0];
+        const resetToken = crypto.randomBytes(parseInt(process.env.RANDOM)).toString("hex");
+        const resetExpires = new Date(Date.now() + 30 * 60 * 1000); // 30 min en ms
+
+        await db.query(
+            "UPDATE user SET reset_token = ?, reset_expires = ? WHERE id = ?",
+            [resetToken, resetExpires, user.id]
+        );
+
+        const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
+        const prenom = user.name;
+        const nom = user.usage_name || user.real_name;
+
+        await transporter.sendMail({
+            from: `"EpiJob" <${process.env.SMTP_FROM}>`,
+            to: email,
+            subject: "Réinitialisation de ton mot de passe EpiJob",
+            html: `
+                <h2>Bonjour ${nom} ${prenom},</h2>
+                <p>Tu as demandé à réinitialiser ton mot de passe.</p>
+                <p>Cliquez sur le lien suivant si vous êtes à l’origine de cette demande afin de choisir un nouveau mot de passe :</p>
+                <a href="${resetLink}">${resetLink}</a>
+                <p>Ce lien expire dans 30 minutes.</p>
+                <p>Cependant si tu n'es pas à l'origine de cette demande, ignore cet email.</p>
+            `,
+        });
+
+        return res.json({ success: true, message: "Si cette adresse e-mail existe, un lien a été envoyé. Si vous ne le recevez pas, veuillez vérifier que l’adresse e-mail saisie est correcte." });
+
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, message: "Erreur serveur" });
+    }
+});
+
+
+/* ===============================================================
+ *                    RÉINITIALISATION MOT DE PASSE
+ * =============================================================== */
+router.post("/reset-password", async (req, res) => {
+    const { token, password } = req.body;
+
+    if (!token || !password)
+        return res.status(400).json({ success: false, message: "Champs manquants" });
+
+    if (password.length < 8)
+        return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins 8 caractères" });
+    if (!/[A-Z]/.test(password))
+        return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins une majuscule" });
+    if (!/[0-9]/.test(password))
+        return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins un chiffre" });
+    if (!/[^a-zA-Z0-9]/.test(password))
+        return res.status(400).json({ success: false, message: "Le mot de passe doit contenir au moins un caractère spécial" });
+
+    try {
+        const [users] = await db.query(
+            "SELECT id FROM user WHERE reset_token = ? AND reset_expires > NOW()",
+            [token]
+        );
+
+        if (users.length === 0)
+            return res.status(400).json({ success: false, message: "Lien invalide ou expiré" });
+
+        const hashed = await bcrypt.hash(password, parseInt(process.env.COUNT));
+
+        await db.query(
+            "UPDATE user SET password = ?, reset_token = NULL, reset_expires = NULL WHERE id = ?",
+            [hashed, users[0].id]
+        );
+
+        return res.json({ success: true, message: "Mot de passe modifié avec succès" });
+
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ success: false, message: "Erreur serveur" });
+    }
+});
+
+
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
+
+
 /* ===============================================================
  *                           GET USER CONNECTER
  * =============================================================== */
@@ -213,5 +339,10 @@ router.get("/user", auth, async (req, res) => {
     }
 });
 
+
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
+/* ===============================================================*/
 
 module.exports = router;

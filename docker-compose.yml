@@ -7,10 +7,16 @@ services:
         PORT: ${PORT}
     env_file:
       - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "${PORT}:${PORT}"
     depends_on:
       - database
+    volumes:
+      - ./bot.js:/app/bot.js
+      - ./filter.js:/app/filter.js
+      - ./jobs.json:/app/jobs.json
   frontend:
     build:
       context: ./Site/frontend
@@ -23,9 +29,6 @@ services:
       - "${FRONTEND_PORT}:${FRONTEND_PORT}"
     depends_on:
       - backend
-    volumes:
-      - ./Site/frontend:/app
-      - /app/node_modules
 
   database:
     image: mysql:8
