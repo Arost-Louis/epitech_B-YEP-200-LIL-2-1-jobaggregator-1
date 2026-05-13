@@ -9,7 +9,7 @@ function Offer() {
                 <div className="flex w-[85%] h-full bg-[#111111] rounded-tl-[10px] items-center justify-center">
                     Nom Entreprise
                 </div>
-                <div className="flex w-[15%] h-full bg-[#222222] rounded-tr-[10px] items-center justify-center">
+                <div className="flex w-[20%] h-full bg-[#222222] rounded-tr-[10px] items-center justify-center">
                     Fav Button
                 </div>
             </div>
