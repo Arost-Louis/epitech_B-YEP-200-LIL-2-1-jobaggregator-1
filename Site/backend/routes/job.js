@@ -1,6 +1,6 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
-const { auth } = require("../middleware/auth.js");
+const { auth, internalAuth } = require("../middleware/auth.js");
 const { db } = require("../db.js");
 
 const router = express.Router();
@@ -45,7 +45,25 @@ router.get("/favorites", auth, async (req, res) => {
 
 
 /* ===============================================================
- *                     GET Job Offer by ID
+ *              GET Job Offer by ID (interne/privée)
+ * =============================================================== */
+router.get("/internal/:id", internalAuth, async (req, res) => {
+    const jobId = req.params.id;
+    try {
+        const [rows] = await db.query("SELECT * FROM job_offer WHERE id = ?", [jobId]);
+        if (rows.length === 0) {
+            return res.status(404).json({ error: "Offre introuvable" });
+        }
+        res.json(rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Erreur serveur" });
+    }
+});
+
+
+/* ===============================================================
+ *               GET Job Offer by ID (public/user)
  * =============================================================== */
 router.get("/:id", auth, async (req, res) => {
     const jobId = req.params.id;
@@ -138,86 +156,6 @@ router.delete("/:id/favorite", auth, async (req, res) => {
 
 
 
-
-
-
-
-
-
-
-/* ===============================================================
- *                         Job Offer
- * =============================================================== */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* ===============================================================
- *                         Job Offer
- * =============================================================== */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* ===============================================================
- *                         Job Offer
- * =============================================================== */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* ===============================================================
- *                       Job Offer
- * =============================================================== */
 
 
 

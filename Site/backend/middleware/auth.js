@@ -42,4 +42,16 @@ async function adminAuth(req, res, next) {
     }
 }
 
-module.exports = { auth, adminAuth };
+/* ========================================================================================
+ *                       VERIFIER CLÉ INTERNE (IA uniquement)
+ * ======================================================================================== */
+
+function internalAuth(req, res, next) {
+    const key = req.headers["x-internal-key"];
+    if (!key || key !== process.env.INTERNAL_API_KEY) {
+        return res.status(403).json({ error: "Accès refusé" });
+    }
+    next();
+}
+
+module.exports = { auth, adminAuth, internalAuth };

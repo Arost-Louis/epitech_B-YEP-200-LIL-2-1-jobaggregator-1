@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import SearchBar from "./components/SearchBar";
 import Navbar from "./components/Navbar";
+import Header from "./components/header";
 
 function Landing() {
 
@@ -10,7 +11,7 @@ function Landing() {
         <div className="flex flex-col items-center justify-center">
             <section className="w-full">
                 <div>
-                    <Navbar />
+                    <Header />
                 </div>
             </section>
             <section className="flex w-full py-30 justify-center">
