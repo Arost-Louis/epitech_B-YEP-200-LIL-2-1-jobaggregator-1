@@ -65,7 +65,6 @@ CREATE TABLE IF NOT EXISTS job_offer (
     createdAt BIGINT,
     creatorId VARCHAR(255),
     descriptionPreview TEXT,
-    details JSON,
     helmetHandle VARCHAR(255),
     globalId VARCHAR(255),
     lastUpdate BIGINT,
@@ -73,19 +72,18 @@ CREATE TABLE IF NOT EXISTS job_offer (
     premium BOOLEAN,
     profession JSON,
     seoAlias VARCHAR(255),
-    skillList JSON,
     status VARCHAR(255),
     title VARCHAR(255),
-    smallCompany JSON,
-    geoloc JSON,
+    latitude FLOAT,
+    longitude FLOAT,
     objectID VARCHAR(255),
     formattedPlaces VARCHAR(255),
     type VARCHAR(255),
     application30Days BOOLEAN,
     reference VARCHAR(255),
-    ranking INT,
-    analytics JSON
+    ranking INT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ 
 
 
 /* ===============================================================
@@ -109,6 +107,41 @@ CREATE TABLE IF NOT EXISTS fav_job_offer (
  * =============================================================== */
 
 
+CREATE TABLE IF NOT EXISTS job_offer_skillList (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    skillList_id INT NOT NULL,
+    name VARCHAR(255),
+    value FLOAT,
+    FOREIGN KEY (skillList_id) REFERENCES job_offer(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ 
+
+
+
+/* ===============================================================
+ *                  TABLE OF ...
+ * =============================================================== */
+
+
+CREATE TABLE IF NOT EXISTS job_offer_details (
+    details_id INT NOT NULL UNIQUE,
+    acceptRemote VARCHAR(255),
+    contracts BOOLEAN,
+    locale ENUM('fr', 'en'),
+    placesPosition INT,
+    placesPrecise BOOLEAN,
+    PlacesUpdatedAt BIGINT,
+    professionId VARCHAR(255),
+    remotePolicy ENUM('hybrid', 'no', 'fullTime'),
+    daysPerWeek INT,
+    requiredExperience VARCHAR(255),
+    salaryCurrency VARCHAR(255),
+    salaryMax INT,
+    salaryMin INT,
+    salaryRecurrence VARCHAR(255),
+    salaryMaxParYear INT,
+    FOREIGN KEY (details_id) REFERENCES job_offer(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 
@@ -120,19 +153,19 @@ CREATE TABLE IF NOT EXISTS fav_job_offer (
  *                  TABLE OF ...
  * =============================================================== */
 
-
-
-
-
-
-
-
-
-/* ===============================================================
- *                  TABLE OF ...
- * =============================================================== */
-
-
+CREATE TABLE IF NOT EXISTS job_offer_smallCompany (
+    smallCompany_id INT NOT NULL UNIQUE,
+    companyName VARCHAR(255),
+    companyHandle VARCHAR(255),
+    companyseoAlias VARCHAR(255),
+    galeryHandle VARCHAR(255),
+    companyType INT,
+    companyTypeExplicit VARCHAR(255),
+    sector JSON,
+    fallbackGalleryUrl VARCHAR(255),
+    FOREIGN KEY (smallCompany_id) REFERENCES job_offer(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ 
 
 
 
@@ -151,10 +184,20 @@ CREATE TABLE IF NOT EXISTS fav_job_offer (
 
 
 
-
-
-
-
+CREATE TABLE IF NOT EXISTS job_offer_analytics (
+    analytics_id INT NOT NULL UNIQUE,
+    applications INT,
+    applyBtnClicks INT,
+    atsApplications INT,
+    cta FLOAT,
+    ctr FLOAT,
+    remoteApplications INT,
+    totalApplications INT,
+    updatedAt BIGINT,
+    visitsCount INT,
+    FOREIGN KEY (analytics_id) REFERENCES job_offer(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ 
 
 
 
