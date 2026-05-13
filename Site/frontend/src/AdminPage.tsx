@@ -1,11 +1,158 @@
-function Admin() {
-    return (
-        <div className="page">
+import { useState, useEffect } from 'react';
+import Header from './components/header';
+import './AdminPage.css';
 
-            <div className="header">
-                
-            </div>        
-
-        </div>
-    )
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
 }
+
+interface JobOffer {
+  id: number;
+  title: string;
+  companyId: string;
+  contractTypes: string;
+}
+
+function Admin() {
+  const [activeTab, setActiveTab] = useState<'users' | 'jobs'>('users');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [users, setUsers] = useState<User[]>([]);
+  const [jobs, setJobs] = useState<JobOffer[]>([]);
+
+  const token = localStorage.getItem("token");
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!token) return;
+      try {
+        const headers = { Authorization: `Bearer ${token}` };
+        
+        const usersRes = await fetch(`${API_URL}/admin/users`, { headers });
+        if (usersRes.ok) setUsers(await usersRes.json());
+        
+        const jobsRes = await fetch(`${API_URL}/admin/jobs`, { headers });
+        if (jobsRes.ok) setJobs(await jobsRes.json());
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchData();
+  }, [token]);
+
+  const filteredUsers = users.filter(user => 
+    user.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    user.email.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const filteredJobs = jobs.filter(job => 
+    job.title?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    job.companyId?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const handleDelete = async (id: number) => {
+    if(window.confirm("Confirmer la suppression ?")) {
+      const endpoint = activeTab === 'users' ? `/admin/users/${id}` : `/admin/jobs/${id}`;
+      try {
+        const res = await fetch(`${API_URL}${endpoint}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        
+        if (res.ok) {
+          if (activeTab === 'users') setUsers(users.filter(u => u.id !== id));
+          if (activeTab === 'jobs') setJobs(jobs.filter(j => j.id !== id));
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  };
+
+  return (
+    <div className="admin-page">
+      <Header />
+      <div className="admin-container">
+        <div className="admin-header-section">
+          <h2>Panneau d'Administration</h2>
+          <input 
+            type="text" 
+            className="search-input" 
+            placeholder="Rechercher..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        <div className="admin-tabs">
+          <button 
+            className={`tab-btn ${activeTab === 'users' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('users'); setSearchQuery(''); }}
+          >
+            Utilisateurs
+          </button>
+          <button 
+            className={`tab-btn ${activeTab === 'jobs' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('jobs'); setSearchQuery(''); }}
+          >
+            Offres d'emploi
+          </button>
+        </div>
+
+        <div className="table-container">
+          <table className="data-table">
+            <thead>
+              {activeTab === 'users' ? (
+                <tr>
+                  <th>ID</th>
+                  <th>Pseudo</th>
+                  <th>Email</th>
+                  <th>Rôle</th>
+                  <th>Actions</th>
+                </tr>
+              ) : (
+                <tr>
+                  <th>ID</th>
+                  <th>Titre de l'offre</th>
+                  <th>Entreprise</th>
+                  <th>Contrat</th>
+                  <th>Actions</th>
+                </tr>
+              )}
+            </thead>
+            <tbody>
+              {activeTab === 'users' && filteredUsers.map(user => (
+                <tr key={user.id}>
+                  <td>#{user.id}</td>
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td><span className={`badge badge-${user.role || 'user'}`}>{user.role || 'user'}</span></td>
+                  <td className="actions-cell">
+                    <button className="action-btn delete" onClick={() => handleDelete(user.id)}>Supprimer</button>
+                  </td>
+                </tr>
+              ))}
+
+              {activeTab === 'jobs' && filteredJobs.map(job => (
+                <tr key={job.id}>
+                  <td>#{job.id}</td>
+                  <td>{job.title}</td>
+                  <td>{job.companyId}</td>
+                  <td>{job.contractTypes}</td>
+                  <td className="actions-cell">
+                    <button className="action-btn delete" onClick={() => handleDelete(job.id)}>Supprimer</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Admin;
