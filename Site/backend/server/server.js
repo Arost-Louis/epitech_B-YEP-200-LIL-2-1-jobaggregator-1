@@ -2,6 +2,8 @@ const express = require("express");
 const cors = require("cors");
 const mysql = require("mysql2");
 const userRoutes = require("../routes/user.js");
+const jobRoutes = require("../routes/job.js");
+const adminRoutes = require("../routes/admin.js");
 require("dotenv").config();
 
 const app = express();
@@ -15,7 +17,7 @@ const app = express();
 
 const rateLimit = require("express-rate-limit");
 
-// Permet d'éviter / limiter les tentatives de brutforce
+// Permet d'éviter / limiter les tentatives de brute-force
 const loginLimiter = rateLimit({
   windowMs: 5 * 1000,
   max: 3,
@@ -82,6 +84,9 @@ app.get("/", (req, res) => {
 
 
 app.use("/", userRoutes);
+app.use("/jobs", jobRoutes);
+app.use("/admin", adminRoutes);
+
 
 const PORT = Number(process.env.PORT);
 app.listen(PORT, () => {

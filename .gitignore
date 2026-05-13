@@ -4,9 +4,15 @@ node_modules/
 
 vite.env.d.ts
 .env
+.venv/
 global.d.ts
 package-lock.json
 env.d.ts
 
 .outlook_session
 .sessions
+
+
+
+
+
