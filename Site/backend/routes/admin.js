@@ -1,4 +1,5 @@
 const express = require("express");
+<<<<<<< route-admin-user
 const jwt = require("jsonwebtoken");
 const { auth, adminAuth } = require("../middleware/auth.js");
 const { db } = require("../db.js");
@@ -20,13 +21,38 @@ router.get("/users", auth, async (req, res) => {
         res.json(users);
     } catch (err) {
         console.error(err);
+=======
+const { db } = require("../db.js");
+const { auth } = require("../middleware/auth.js");
+
+const router = express.Router();
+
+router.get("/users", auth, async (req, res) => {
+    try {
+        const [users] = await db.query(
+            "SELECT u.id, u.name, u.email, r.role FROM user u LEFT JOIN role r ON u.id = r.user_id"
+        );
+        res.json(users);
+    } catch (err) {
+>>>>>>> main
         res.status(500).json({ error: "Erreur serveur" });
     }
 });
 
+<<<<<<< route-admin-user
 /* ===============================================================
  *                 Delete one User for Admin interface
  * =============================================================== */
+=======
+router.get("/jobs", auth, async (req, res) => {
+    try {
+        const [jobs] = await db.query("SELECT id, title, companyId, contractTypes, status FROM job_offer");
+        res.json(jobs);
+    } catch (err) {
+        res.status(500).json({ error: "Erreur serveur" });
+    }
+});
+>>>>>>> main
 
 router.delete("/users/:id", auth, async (req, res) => {
     try {
@@ -46,6 +72,7 @@ router.delete("/users/:id", auth, async (req, res) => {
         res.status(500).json({ error: "Erreur serveur" });
     }
 });
+<<<<<<< route-admin-user
 
 /* ===============================================================
  *          Update role of one User for Admin interface
@@ -164,5 +191,7 @@ router.delete("/jobs/:id", auth, async (req, res) => {
 /* ===============================================================*/
 /* ===============================================================*/
 /* ===============================================================*/
+=======
+>>>>>>> main
 
 module.exports = router;

@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import Logo from "../assets/Logo.png"
-import Profile from "../assets/Profile.png"
+import Logo from "../assets/Logo_Yep.svg"
 
 function Navbar() {
 const navigate = useNavigate();
@@ -13,7 +12,7 @@ const navigate = useNavigate();
             <div className="font-roboto font-bold text-[#EAFFE9] text-[48px] mr-[50px]">
                 EpiJob
             </div>
-            <img src={Profile} alt="Profile" className="flex flex-end h-full hover:bg-[#282828] rounded-[20px] duration-500" onClick={() => navigate("/account")}/>
+            <img src="" alt="Profile" className="flex flex-end h-full hover:bg-[#282828] rounded-[20px] duration-500" onClick={() => navigate("/account")}/>
         </div>
 
     )
