@@ -49,8 +49,8 @@ function Login() {
 
 
   return (
-    <div className="w-full flex flex-wrap justify-center gap-10 p-5 rounded-2xl">
-      <div className="w-[700px] h-[700px] relative z-0 overflow-hidden p-[2px] rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
+    <div className="w-full min-h-screen items-center flex justify-center gap-10 p-5 rounded-2xl">
+      <div className="flex w-[80%] md:w-[75%] lg:w-[600px] h-[75%] md:h-[70%] lg:h-[60%] relative z-0 overflow-hidden p-[2px] rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
         <form onSubmit={handleSubmit} className="w-full h-full flex flex-col gap-4 bg-[#383838] rounded-[20px]">
 
 
