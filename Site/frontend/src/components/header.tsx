@@ -9,7 +9,7 @@ function Header() {
         <div className="flex flex-col h-[100px] w-full justify-between items-center">
             <div className="flex h-[99%] w-full">
                 <div 
-                className="flex h-[99%] w-[15%] justify-start p-1 bg-[#444444]
+                className="flex h-[99%] w-[15%] justify-start p-1
                            md:w-[25%] md:p-4
                            lg:w-[40%] lg:p-4">
                     <img src={Logo} alt="Logo" />
