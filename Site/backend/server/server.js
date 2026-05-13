@@ -92,7 +92,3 @@ const PORT = Number(process.env.PORT);
 app.listen(PORT, () => {
   console.log(`Backend lancé sur http://localhost:${PORT}`);
 });
-
-const adminRoutes = require("../routes/admin.js");
-
-app.use("/admin", adminRoutes);
