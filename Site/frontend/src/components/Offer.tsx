@@ -16,10 +16,10 @@ function Offer() {
             <div className="flex w-full h-[10%] bg[#383838] items-center justify-center">
                 Tags
             </div>
-            <div className="flex w-full h-[60%] bg-[#666666] items-center justify-center">
+            <div className="flex w-full h-[60%] lg:h-full rounded-none lg:rounded-br-[10px] lg:rounded-bl-[10px] bg-[#666666] items-center justify-center">
                 Description Offre
             </div>
-            <button className="flex w-full h-[10%] items-center justify-center" onClick={() => navigate("/")}>
+            <button className="btn flex w-full h-[10%] rounded-bl-[10px] rounded-br-[10px] items-center justify-center lg:hidden" onClick={() => navigate("/offer")}>
                 Voir Plus
             </button>
         </div>
@@ -27,3 +27,4 @@ function Offer() {
 }
 
 export default Offer
+
