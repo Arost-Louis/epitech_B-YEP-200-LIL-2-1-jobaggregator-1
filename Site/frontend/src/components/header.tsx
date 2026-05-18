@@ -26,7 +26,7 @@ function Header() {
                     </button>
                     {isLoggedIn ? (
                         <div className="relative">
-                            <button className="bg-[#242424] w-[20%] h-[80%] rounded-[20px]" onClick={() => setIsOpen(!isOpen)}>
+                            <button className="w-[20%] h-[80%] rounded-[20px]" onClick={() => setIsOpen(!isOpen)}>
                                 👤
                             </button>
                             {isOpen && (
