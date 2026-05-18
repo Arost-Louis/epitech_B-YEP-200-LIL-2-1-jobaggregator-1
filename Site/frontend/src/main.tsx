@@ -11,6 +11,7 @@ import ResetPassword from './ResetPassword.tsx'
 import Home from "./HomePage.tsx";
 import Account from "./account.tsx";
 import Admin from "./AdminPage.tsx";
+import Footer from "./components/Footer.tsx";
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const token = localStorage.getItem("token");
@@ -31,6 +32,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
       </Routes>
+      <Footer />
     </BrowserRouter>
   </StrictMode>
 );
