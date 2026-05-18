@@ -20,15 +20,13 @@ async function getConnection() {
 }
 
 // ── Helper JSON sécurisé ─────────────────────────────────────
-// mysql2 retourne parfois déjà un objet pour les colonnes JSON
 function safeJson(val, fallback) {
   if (val === null || val === undefined) return fallback;
-  if (typeof val === "object") return val;           // déjà parsé par mysql2
+  if (typeof val === "object") return val;
   try { return JSON.parse(val); } catch { return fallback; }
 }
 
 // ── Chargement des jobs depuis la DB ─────────────────────────
-// Reconstruit la structure attendue par filter.js
 async function loadJobsFromDB(connection) {
   const [rows] = await connection.execute(`
     SELECT
@@ -87,20 +85,20 @@ async function loadJobsFromDB(connection) {
     WHERE jo.status = 'JOB_PUBLISHED'
   `);
 
-  // Récupère les skills en une seule requête groupée
+
   const [skillRows] = await connection.execute(`
     SELECT skillList_id, name, value
     FROM job_offer_skillList
   `);
 
-  // Map skills par job id
+
   const skillsByJob = {};
   for (const skill of skillRows) {
     if (!skillsByJob[skill.skillList_id]) skillsByJob[skill.skillList_id] = [];
     skillsByJob[skill.skillList_id].push({ name: skill.name, value: skill.value });
   }
 
-  // Reconstruit la structure attendue par filter.js
+
   return rows.map((row) => ({
     id:                row.id,
     companyId:         row.companyId,
@@ -240,3 +238,5 @@ async function loadJobsFromDB(connection) {
     await connection.end();
   }
 })();
+
+module.exports = { loadJobsFromDB };
