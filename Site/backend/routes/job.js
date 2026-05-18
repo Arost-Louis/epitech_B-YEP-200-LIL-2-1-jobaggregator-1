@@ -18,19 +18,141 @@ router.get("/", auth, async (req, res) => {
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 4));
     const offset = (page - 1) * limit;
 
+    // ── Filtres de base (SearchBar) ──────────────────────────────
+    const search   = req.query.search?.trim()   || null;
+    const location = req.query.location?.trim() || null;
+    const type     = req.query.type?.trim()     || null;
+
+    // ── Filtres dynamiques (FilterBar) ───────────────────────────
+    // Le frontend envoie les labels affichés (ex: "CDI"), on les mappe vers les valeurs BDD
+    const CONTRACT_MAP = {
+        "CDI":          "permanent",
+        "CDD":          "fixedTerm",
+        "Stage":        "internship",
+        "Alternance":   "apprenticeship",
+        "Freelance":    "freelance",
+        "Temps partiel":"partTime",
+    };
+    const REMOTE_MAP = {
+        "Full remote":  "fulltime",
+        "Hybride":      "partial",
+        "Sur site":     "none",
+        // aussi accepter les valeurs brutes au cas où
+        "full_remote":  "fulltime",
+        "hybrid":       "partial",
+        "on_site":      "none",
+    };
+
+    const contractRaw    = req.query.contractTypes?.trim() || null;
+    const contractTypes  = contractRaw ? (CONTRACT_MAP[contractRaw] ?? contractRaw) : null;
+
+    const remoteRaw      = req.query["details.remotePolicy"]?.trim() || null;
+    const remotePolicy   = remoteRaw ? (REMOTE_MAP[remoteRaw] ?? remoteRaw) : null;
+
+    const requiredExpMin = req.query["details.requiredExperience"]
+        ? parseInt(req.query["details.requiredExperience"]) : null;
+    const salaryMin      = req.query["details.salary.min"]
+        ? parseInt(req.query["details.salary.min"]) : null;
+    const salaryMax      = req.query["details.salary.max"]
+        ? parseInt(req.query["details.salary.max"]) : null;
+    const companyType    = req.query["smallCompany.companyTypeExplicit"]?.trim() || null;
+    const premium        = req.query.premium !== undefined && req.query.premium !== ""
+        ? req.query.premium === "true" : null;
+    const skillsList     = req.query.skillsList?.trim() || null;
+    const professionKeyword = req.query["profession.algoliaKeyword"]?.trim() || null;
+
+    // ── Construction dynamique de la WHERE clause ─────────────────
+    const conditions = [];
+    const params = [];
+
+    if (search) {
+        conditions.push("jo.title LIKE ?");
+        params.push(`%${search}%`);
+    }
+
+    if (location) {
+        conditions.push("jo.formattedPlaces LIKE ?");
+        params.push(`%${location}%`);
+    }
+
+    // type vient de la SearchBar legacy (déjà en valeur BDD)
+    if (type) {
+        conditions.push("jo.contractTypes = ?");
+        params.push(type);
+    }
+
+    // contractTypes vient de la FilterBar (mappé ci-dessus)
+    if (contractTypes) {
+        conditions.push("jo.contractTypes = ?");
+        params.push(contractTypes);
+    }
+
+    if (remotePolicy) {
+        conditions.push("d.remotePolicy = ?");
+        params.push(remotePolicy);
+    }
+
+    if (requiredExpMin !== null && !isNaN(requiredExpMin)) {
+        conditions.push("d.requiredExperience <= ?");
+        params.push(requiredExpMin);
+    }
+
+    if (salaryMin !== null && !isNaN(salaryMin)) {
+        conditions.push("d.salaryMin >= ?");
+        params.push(salaryMin);
+    }
+
+    if (salaryMax !== null && !isNaN(salaryMax)) {
+        conditions.push("d.salaryMax <= ?");
+        params.push(salaryMax);
+    }
+
+    if (companyType) {
+        conditions.push("sc.companyTypeExplicit = ?");
+        params.push(companyType);
+    }
+
+    if (premium !== null) {
+        conditions.push("jo.premium = ?");
+        params.push(premium ? 1 : 0);
+    }
+
+    if (skillsList) {
+        conditions.push("jo.skillsList LIKE ?");
+        params.push(`%${skillsList}%`);
+    }
+
+    if (professionKeyword) {
+        conditions.push("jo.professionKeyword LIKE ?");
+        params.push(`%${professionKeyword}%`);
+    }
+
+    const whereClause = conditions.length > 0
+        ? "WHERE " + conditions.join(" AND ")
+        : "";
+
     try {
-        const [[{ total }]] = await db.query("SELECT COUNT(*) as total FROM job_offer");
+        const [[{ total }]] = await db.query(
+            `SELECT COUNT(*) as total
+             FROM job_offer jo
+             LEFT JOIN job_offer_smallCompany sc ON sc.smallCompany_id = jo.id
+             LEFT JOIN job_offer_details d ON d.details_id = jo.id
+             ${whereClause}`,
+            params
+        );
 
         const [job_offers] = await db.query(
             `SELECT jo.*,
-                    sc.companyName, sc.companyHandle,
+                    sc.companyName, sc.companyHandle, sc.companyTypeExplicit,
                     d.acceptRemote, d.remotePolicy, d.requiredExperience,
                     d.salaryCurrency, d.salaryMax, d.salaryMin, d.salaryRecurrence, d.salaryMaxParYear
              FROM job_offer jo
              LEFT JOIN job_offer_smallCompany sc ON sc.smallCompany_id = jo.id
              LEFT JOIN job_offer_details d ON d.details_id = jo.id
+             ${whereClause}
+             ORDER BY jo.publishDate DESC
              LIMIT ? OFFSET ?`,
-            [limit, offset]
+            [...params, limit, offset]
         );
 
         res.json({
@@ -38,7 +160,7 @@ router.get("/", auth, async (req, res) => {
             total,
             page,
             limit,
-            totalPages: Math.ceil(total / limit)
+            totalPages: Math.ceil(total / limit),
         });
     } catch (err) {
         console.error(err);
@@ -160,35 +282,6 @@ router.delete("/:id/favorite", auth, async (req, res) => {
         res.status(500).json({ error: "Erreur serveur" });
     }
 });
-
-
-
-
-
-/* ===============================================================
- *                          Job Offer
- * =============================================================== */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /* ===============================================================*/

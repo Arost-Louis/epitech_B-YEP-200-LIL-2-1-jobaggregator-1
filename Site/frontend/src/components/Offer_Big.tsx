@@ -81,7 +81,7 @@ function Offer_Big({ job }: OfferBigProps) {
                         <div className="flex items-center gap-2 text-white text-sm">
                             <span className="text-gray-400">Expérience :</span>
                             <span>{job.requiredExperience}</span>
-                            <span> ans</span>
+                            <span>ans</span>
                         </div>
                     )}
                 </div>
