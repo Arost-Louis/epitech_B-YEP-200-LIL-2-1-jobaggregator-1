@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 
+import Footer from "./components/Footer";
+
 function ResetPassword() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -56,7 +58,7 @@ function ResetPassword() {
   }
 
   return (
-    <div className="w-full flex flex-wrap justify-center gap-10 p-5 rounded-2xl">
+    <div className="w-full h-[calc(100vh-32px)] flex flex-wrap justify-center gap-10 p-5 rounded-2xl">
       <div className="w-[700px] h-[700px] relative z-0 overflow-hidden p-[3px] rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#024B00,#08E400,#024B00)] before:animate-[spin_4s_linear_infinite]">
         <form
           onSubmit={handleSubmit}
@@ -114,6 +116,9 @@ function ResetPassword() {
                 {error}
               </div>
             )}
+            <section>
+              <Footer />
+            </section>
           </div>
         </form>
       </div>

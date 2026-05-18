@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import Footer from "./components/Footer";
+
 function Register() {
     const navigate = useNavigate();
 
@@ -49,7 +51,7 @@ function Register() {
     };
 
     return (
-        <div className="w-full h-full flex flex-wrap justify-center gap-10">
+        <div className="w-full h-[calc(100vh-32px)] flex flex-wrap justify-center gap-10">
             <div className="w-[700px] h-full relative z-0 overflow-hidden p-[2px] rounded-2xl before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
                 <div className="w-full h-full flex flex-col items-center bg-[#383838] p-5 rounded-2xl">
 
@@ -149,6 +151,9 @@ function Register() {
                             <button className="flex mx-auto btn btn-soft w-full m-2 bg-[#000000] rounded-[20px] hover:!shadow-[0px_5px_10px_#FFFFFF] transition-all duration-300" type="button" onClick={() => navigate("/login")}>
                                 Connexion
                             </button>
+                            <section>
+                                <Footer />
+                            </section>
                         </div>
                     </form>
                 </div >
