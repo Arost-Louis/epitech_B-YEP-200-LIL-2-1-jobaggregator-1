@@ -14,9 +14,32 @@ const router = express.Router();
  *                       GET ALL Job Offer
  * =============================================================== */
 router.get("/", auth, async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 4));
+    const offset = (page - 1) * limit;
+
     try {
-        const [job_offer] = await db.query("SELECT * FROM job_offer");
-        res.json(job_offer);
+        const [[{ total }]] = await db.query("SELECT COUNT(*) as total FROM job_offer");
+
+        const [job_offers] = await db.query(
+            `SELECT jo.*,
+                    sc.companyName, sc.companyHandle,
+                    d.acceptRemote, d.remotePolicy, d.requiredExperience,
+                    d.salaryCurrency, d.salaryMax, d.salaryMin, d.salaryRecurrence, d.salaryMaxParYear
+             FROM job_offer jo
+             LEFT JOIN job_offer_smallCompany sc ON sc.smallCompany_id = jo.id
+             LEFT JOIN job_offer_details d ON d.details_id = jo.id
+             LIMIT ? OFFSET ?`,
+            [limit, offset]
+        );
+
+        res.json({
+            data: job_offers,
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit)
+        });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: "Erreur serveur" });
