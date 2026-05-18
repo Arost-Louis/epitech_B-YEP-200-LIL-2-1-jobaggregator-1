@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Header from './components/header';
 import './AdminPage.css';
 
@@ -21,19 +22,21 @@ function Admin() {
   const [searchQuery, setSearchQuery] = useState('');
   const [users, setUsers] = useState<User[]>([]);
   const [jobs, setJobs] = useState<JobOffer[]>([]);
+  const navigate = useNavigate();
 
   const token = localStorage.getItem("token");
   const VITE_BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!token) return;
+      if (!token) { navigate('/login'); return; }
       try {
         const headers = { Authorization: `Bearer ${token}` };
-        
+
         const usersRes = await fetch(`${VITE_BACKEND_URL}/admin/users`, { headers });
+        if (usersRes.status === 403) { navigate('/homepage'); return; }
         if (usersRes.ok) setUsers(await usersRes.json());
-        
+
         const jobsRes = await fetch(`${VITE_BACKEND_URL}/admin/jobs`, { headers });
         if (jobsRes.ok) setJobs(await jobsRes.json());
       } catch (error) {

@@ -14,7 +14,7 @@ const router = express.Router();
  *                Get all users for Admin interface
  * =============================================================== */
 
-router.get("/users", auth, async (req, res) => {
+router.get("/users", auth, adminAuth, async (req, res) => {
     try {
         const [users] = await db.query("SELECT user.*, role.role FROM user LEFT JOIN role ON user.id = role.user_id");
         res.json(users);
@@ -28,7 +28,7 @@ router.get("/users", auth, async (req, res) => {
  *                 Delete one User for Admin interface
  * =============================================================== */
 
-router.delete("/users/:id", auth, async (req, res) => {
+router.delete("/users/:id", auth, adminAuth, async (req, res) => {
     try {
         const [result] = await db.query(
             "DELETE FROM user WHERE id = ?",
@@ -51,7 +51,7 @@ router.delete("/users/:id", auth, async (req, res) => {
  *          Update role of one User for Admin interface
  * =============================================================== */
 
-router.put("/users/:id/role", auth, async (req, res) => {
+router.put("/users/:id/role", auth, adminAuth, async (req, res) => {
     try {
         const { role } = req.body;
         const [result] = await db.query(
@@ -80,7 +80,7 @@ router.put("/users/:id/role", auth, async (req, res) => {
  *             Get all Job for Admin interface
  * =============================================================== */
 
-router.get("/jobs", auth, async (req, res) => {
+router.get("/jobs", auth, adminAuth, async (req, res) => {
     try {
         const [jobs] = await db.query("SELECT * FROM job_offer");
         res.json(jobs);
@@ -96,7 +96,7 @@ router.get("/jobs", auth, async (req, res) => {
  *                 Delete one Job for Admin interface
  * =============================================================== */
 
-router.delete("/jobs/:id", auth, async (req, res) => {
+router.delete("/jobs/:id", auth, adminAuth, async (req, res) => {
     try {
         const [result] = await db.query(
             "DELETE FROM job_offer WHERE id = ?",
