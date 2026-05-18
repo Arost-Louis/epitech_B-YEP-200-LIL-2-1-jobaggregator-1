@@ -352,7 +352,7 @@ function Home() {
         setLoading(true);
 
         try {
-            const token = sessionStorage.getItem("token");
+            const token = localStorage.getItem("token");
 
             const query = new URLSearchParams({
                 page: String(page),

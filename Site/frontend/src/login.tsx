@@ -27,10 +27,10 @@ function Login() {
       .then(res => {
 
         if (res.data.token) {
-          sessionStorage.setItem("token", res.data.token);
+          localStorage.setItem("token", res.data.token);
         }
 
-        navigate("/homepage"); 
+        navigate("/landing"); 
       })
       .catch(err => {
         if (err.response && err.response.data.error) {

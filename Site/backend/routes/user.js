@@ -319,38 +319,12 @@ router.post("/reset-password", async (req, res) => {
 
 
 /* ===============================================================
- *                           LOGOUT
- * =============================================================== */
-router.post("/logout", async (req, res) => {
-    const token = req.body.token;
-    if (!token) return res.status(400).json({ error: "Token manquant" });
-
-    try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const expiresAt = new Date(decoded.exp * 1000);
-
-        await db.query(
-            "INSERT INTO token_blacklist (token, expires_at) VALUES (?, ?)",
-            [token, expiresAt]
-        );
-        await db.query("DELETE FROM token_blacklist WHERE expires_at < NOW()");
-
-        res.json({ success: true });
-    } catch {
-        res.status(400).json({ error: "Token invalide" });
-    }
-});
-
-
-/* ===============================================================
  *                           GET USER CONNECTER
  * =============================================================== */
 router.get("/user", auth, async (req, res) => {
     try {
         const [rows] = await db.query(
-            `SELECT user.id, user.name, user.real_name, user.usage_name, user.email, user.birthdate, role.role
-             FROM user LEFT JOIN role ON user.id = role.user_id
-             WHERE user.id = ?`,
+            "SELECT id, name, real_name, usage_name, email, birthdate FROM user WHERE id = ?",
             [req.user.id]
         );
 
