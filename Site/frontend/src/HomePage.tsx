@@ -22,7 +22,7 @@ function Home() {
     const fetchJobs = async (page: number) => {
         setLoading(true);
         try {
-            const token = localStorage.getItem("token");
+            const token = sessionStorage.getItem("token");
             const res = await fetch(
                 `${import.meta.env.VITE_BACKEND_URL}/jobs?page=${page}&limit=${OFFERS_PER_PAGE}`,
                 { headers: { Authorization: `Bearer ${token}` } }
