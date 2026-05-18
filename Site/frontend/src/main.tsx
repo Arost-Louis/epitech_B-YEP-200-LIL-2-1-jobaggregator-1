@@ -14,8 +14,19 @@ import Account from "./Account.tsx";
 import Admin from "./AdminPage.tsx";
 import Footer from "./components/Footer.tsx";
 
+window.addEventListener("beforeunload", () => {
+  const token = sessionStorage.getItem("token");
+  if (token) {
+    navigator.sendBeacon(
+      `${import.meta.env.VITE_BACKEND_URL}/logout`,
+      new Blob([JSON.stringify({ token })], { type: "application/json" })
+    );
+    sessionStorage.removeItem("token");
+  }
+});
+
 function PrivateRoute({ children }: { children: React.ReactNode }) {
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
   return token ? <>{children}</> : <Navigate to="/login" replace />;
 }
 

@@ -10,12 +10,19 @@ require("dotenv").config();
  * ======================================================================================== */
 
 
-function auth(req, res, next) {
+async function auth(req, res, next) {
     const token = req.headers.authorization?.split(" ")[1];
     if (!token) return res.status(401).json({ error: "Access denied" });
 
     try {
         const verified = jwt.verify(token, process.env.JWT_SECRET);
+
+        const [rows] = await db.query(
+            "SELECT id FROM token_blacklist WHERE token = ? AND expires_at > NOW()",
+            [token]
+        );
+        if (rows.length > 0) return res.status(401).json({ error: "Session expirée" });
+
         req.user = verified;
         next();
     } catch (err) {

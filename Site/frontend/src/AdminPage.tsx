@@ -24,7 +24,7 @@ function Admin() {
   const [jobs, setJobs] = useState<JobOffer[]>([]);
   const navigate = useNavigate();
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
   const VITE_BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
   useEffect(() => {
@@ -55,6 +55,25 @@ function Admin() {
     job.title?.toLowerCase().includes(searchQuery.toLowerCase()) || 
     job.companyId?.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const handleRoleChange = async (id: number, newRole: string) => {
+    if (!window.confirm(`Changer le rôle en "${newRole}" ?`)) return;
+    try {
+      const res = await fetch(`${VITE_BACKEND_URL}/admin/users/${id}/role`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ role: newRole }),
+      });
+      if (res.ok) {
+        setUsers(users.map(u => u.id === id ? { ...u, role: newRole } : u));
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const handleDelete = async (id: number) => {
     if(window.confirm("Confirmer la suppression ?")) {
@@ -132,7 +151,17 @@ function Admin() {
                   <td>#{user.id}</td>
                   <td>{user.name}</td>
                   <td>{user.email}</td>
-                  <td><span className={`badge badge-${user.role || 'user'}`}>{user.role || 'user'}</span></td>
+                  <td>
+                    <select
+                      value={user.role || 'user'}
+                      onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                      className={`badge badge-${user.role || 'user'}`}
+                    >
+                      <option value="user">user</option>
+                      <option value="admin">admin</option>
+                      <option value="entreprise">entreprise</option>
+                    </select>
+                  </td>
                   <td className="actions-cell">
                     <button className="action-btn delete" onClick={() => handleDelete(user.id)}>Supprimer</button>
                   </td>
