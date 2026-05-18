@@ -12,6 +12,7 @@ export default defineConfig({
     host: true,
     port: process.env.FRONTEND_PORT,
     strictPort: true,
+    allowedHosts: ['job-epi.tsora.fr'],
     watch: {
       usePolling: true,
     },
