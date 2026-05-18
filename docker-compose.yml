@@ -17,6 +17,7 @@ services:
       - ./bot.js:/app/bot.js
       - ./filter.js:/app/filter.js
       - ./jobs.json:/app/jobs.json
+      - /app/node_modules
   frontend:
     build:
       context: ./Site/frontend
