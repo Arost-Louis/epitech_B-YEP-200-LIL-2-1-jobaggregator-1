@@ -5,6 +5,7 @@ import type { JobOffer } from "./components/Offer";
 import Offer_Big from "./components/Offer_Big";
 import Chatbot from "./components/Chatbot";
 import Header from "./components/header";
+import Footer from "./components/Footer";
 
 const OFFERS_PER_PAGE = 4;
 

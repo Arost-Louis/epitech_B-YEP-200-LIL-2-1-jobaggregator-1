@@ -5,10 +5,11 @@ import SearchBar from "./components/SearchBar";
 import Navbar from "./components/Navbar";
 import Header from "./components/header";
 
+
 function Landing() {
 
     return (
-        <div className="flex flex-col items-center justify-center">
+        <div className="flex h-[calc(100vh-32px)] flex-col items-center justify-center">
             <section className="w-full">
                 <div>
                     <Header />

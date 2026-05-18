@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import Header from './components/header';
 import './AdminPage.css';
+import Footer from "./components/Footer";
 
 interface User {
   id: number;

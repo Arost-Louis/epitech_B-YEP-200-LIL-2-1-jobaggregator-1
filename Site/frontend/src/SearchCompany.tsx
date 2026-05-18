@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import SearchBar from "./components/SearchBar";
 import Home from "./components/Home";
+import Footer from "./components/Footer";
 
 function Landing() {
 
@@ -18,7 +19,9 @@ function Landing() {
                     <SearchBar />
                 </div>
             </section>
-            
+            <section>
+                <Footer />
+            </section>
         </div>
     )
 }

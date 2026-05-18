@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import Offer_Big from "./components/Offer_Big";
 import Header from "./components/header";
+import Footer from "./components/Footer";
 
 function OfferPage() {
 
@@ -18,7 +19,9 @@ function OfferPage() {
                     <Offer_Big />
                 </div>
             </section>
-            
+            <section>
+                <Footer />
+            </section>
         </div>
     )
 }

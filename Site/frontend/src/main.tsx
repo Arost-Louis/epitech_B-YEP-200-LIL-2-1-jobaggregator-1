@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./index.css"
 
 import Login from './login.tsx'
@@ -33,19 +33,23 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/landing" element={<Landing />} />
-        <Route path="/offer" element={<OfferPage/>} />
-        <Route path="/homepage" element={<PrivateRoute><Home /></PrivateRoute>} />
-        <Route path="/account" element={<PrivateRoute><Account /></PrivateRoute>} />
-        <Route path="/admin" element={<PrivateRoute><Admin /></PrivateRoute>} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-      </Routes>
-      <Footer />
+      <div className="flex flex-col min-h-screen bg-[#0d1117]">
+        <div className="flex-1 flex flex-col">
+          <Routes>
+            <Route path="/" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/landing" element={<Landing />} />
+            <Route path="/homepage" element={<Home />} />
+            <Route path="/account" element={<Account />} />
+            <Route path="/offer" element={<OfferPage />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+          </Routes>
+          <Footer />
+        </div>
+      </div>
     </BrowserRouter>
   </StrictMode>
 );
