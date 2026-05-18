@@ -82,6 +82,10 @@ app.get("/", (req, res) => {
   res.send("Backend is running");
 });
 
+app.get("/version", (req, res) => {
+  res.json({ version: process.env.APP_VERSION || "unknown" });
+});
+
 
 app.use("/", userRoutes);
 app.use("/jobs", jobRoutes);
