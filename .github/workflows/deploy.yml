@@ -1,0 +1,28 @@
+name: Auto deploy
+
+on:
+  push:
+    branches:
+      - production
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Deploy on server via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            cd ${{ secrets.PROJECT_PATH }}
+
+            git pull origin production
+            docker compose down
+            sed -i '/^APP_VERSION=/d' .env
+            echo "APP_VERSION=$(git rev-parse --short HEAD)" >> .env
+            docker compose build --no-cache
+            docker compose up -d

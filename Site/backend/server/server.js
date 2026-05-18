@@ -82,6 +82,10 @@ app.get("/", (req, res) => {
   res.send("Backend is running");
 });
 
+app.get("/version", (req, res) => {
+  res.json({ version: process.env.APP_VERSION || "unknown" });
+});
+
 
 app.use("/", userRoutes);
 app.use("/jobs", jobRoutes);
@@ -92,7 +96,3 @@ const PORT = Number(process.env.PORT);
 app.listen(PORT, () => {
   console.log(`Backend lancé sur http://localhost:${PORT}`);
 });
-
-const adminRoutes = require("../routes/admin.js");
-
-app.use("/admin", adminRoutes);

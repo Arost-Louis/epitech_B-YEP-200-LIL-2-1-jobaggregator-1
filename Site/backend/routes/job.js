@@ -1,6 +1,6 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
-const { auth } = require("../middleware/auth.js");
+const { auth, internalAuth } = require("../middleware/auth.js");
 const { db } = require("../db.js");
 
 const router = express.Router();
@@ -14,9 +14,32 @@ const router = express.Router();
  *                       GET ALL Job Offer
  * =============================================================== */
 router.get("/", auth, async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 4));
+    const offset = (page - 1) * limit;
+
     try {
-        const [job_offer] = await db.query("SELECT * FROM job_offer");
-        res.json(job_offer);
+        const [[{ total }]] = await db.query("SELECT COUNT(*) as total FROM job_offer");
+
+        const [job_offers] = await db.query(
+            `SELECT jo.*,
+                    sc.companyName, sc.companyHandle,
+                    d.acceptRemote, d.remotePolicy, d.requiredExperience,
+                    d.salaryCurrency, d.salaryMax, d.salaryMin, d.salaryRecurrence, d.salaryMaxParYear
+             FROM job_offer jo
+             LEFT JOIN job_offer_smallCompany sc ON sc.smallCompany_id = jo.id
+             LEFT JOIN job_offer_details d ON d.details_id = jo.id
+             LIMIT ? OFFSET ?`,
+            [limit, offset]
+        );
+
+        res.json({
+            data: job_offers,
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit)
+        });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: "Erreur serveur" });
@@ -45,7 +68,25 @@ router.get("/favorites", auth, async (req, res) => {
 
 
 /* ===============================================================
- *                     GET Job Offer by ID
+ *              GET Job Offer by ID (interne/privée)
+ * =============================================================== */
+router.get("/internal/:id", internalAuth, async (req, res) => {
+    const jobId = req.params.id;
+    try {
+        const [rows] = await db.query("SELECT * FROM job_offer WHERE id = ?", [jobId]);
+        if (rows.length === 0) {
+            return res.status(404).json({ error: "Offre introuvable" });
+        }
+        res.json(rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Erreur serveur" });
+    }
+});
+
+
+/* ===============================================================
+ *               GET Job Offer by ID (public/user)
  * =============================================================== */
 router.get("/:id", auth, async (req, res) => {
     const jobId = req.params.id;
@@ -138,86 +179,6 @@ router.delete("/:id/favorite", auth, async (req, res) => {
 
 
 
-
-
-
-
-
-
-
-/* ===============================================================
- *                         Job Offer
- * =============================================================== */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* ===============================================================
- *                         Job Offer
- * =============================================================== */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* ===============================================================
- *                         Job Offer
- * =============================================================== */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* ===============================================================
- *                       Job Offer
- * =============================================================== */
 
 
 
