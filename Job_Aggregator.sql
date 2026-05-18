@@ -202,7 +202,14 @@ CREATE TABLE IF NOT EXISTS job_offer_analytics (
 
 
 
-
- /* ===============================================================
- *                  TABLE OF ...
+/* ===============================================================
+ *                  TABLE OF TOKEN BLACKLIST
  * =============================================================== */
+
+CREATE TABLE IF NOT EXISTS token_blacklist (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    token VARCHAR(512) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    INDEX idx_expires_at (expires_at),
+    INDEX idx_token (token(250))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

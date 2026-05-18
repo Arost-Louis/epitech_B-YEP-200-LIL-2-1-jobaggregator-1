@@ -17,6 +17,7 @@ services:
       - ./bot.js:/app/bot.js
       - ./filter.js:/app/filter.js
       - ./jobs.json:/app/jobs.json
+      - /app/node_modules
   frontend:
     build:
       context: ./Site/frontend
@@ -34,6 +35,8 @@ services:
     image: mysql:8
     container_name: database
     restart: always
+    ports:
+      - "3306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
