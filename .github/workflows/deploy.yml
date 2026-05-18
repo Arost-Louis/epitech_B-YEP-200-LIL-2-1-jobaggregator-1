@@ -22,5 +22,6 @@ jobs:
 
             git pull origin production
             docker compose down
+            echo "APP_VERSION=$(git rev-parse --short HEAD)" >> .env
             docker compose build --no-cache
             docker compose up -d
