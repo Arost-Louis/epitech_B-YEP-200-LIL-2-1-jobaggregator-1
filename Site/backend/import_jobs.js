@@ -358,7 +358,7 @@ async function runScheduler() {
     await importFromAPI();
 
     const elapsed  = Math.round((Date.now() - start) / 1000);
-    const waitMs   = Math.max(0, IMPORT_INTERVAL_MINUTES * 2 * 1000 - elapsed * 1000);
+    const waitMs   = Math.max(0, IMPORT_INTERVAL_MINUTES * 1440 * 1000 - elapsed * 1000);
     const waitMins = Math.round(waitMs / 60000);
 
     console.log(`✅ Durée : ${elapsed}s | Prochaine exécution dans ~${waitMins} min`);
