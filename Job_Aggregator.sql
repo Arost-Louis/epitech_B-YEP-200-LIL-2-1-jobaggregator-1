@@ -127,7 +127,7 @@ CREATE TABLE IF NOT EXISTS job_offer_details (
     details_id INT NOT NULL UNIQUE,
     acceptRemote VARCHAR(255),
     contracts BOOLEAN,
-    locale ENUM('fr', 'en'),
+    locale VARCHAR(255),
     placesPosition INT,
     placesPrecise BOOLEAN,
     PlacesUpdatedAt BIGINT,
