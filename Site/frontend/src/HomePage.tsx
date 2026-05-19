@@ -419,7 +419,7 @@ function Home() {
             </section>
 
             {/* MAIN */}
-            <section className="flex flex-row flex-1 bg-[#383838] w-full min-h-screen p-10 gap-6 mx-auto">
+            <section className="flex flex-row flex-1 w-full min-h-screen p-10 gap-6 mx-auto">
                 <Chatbot />
 
                 {/* LISTE OFFRES */}

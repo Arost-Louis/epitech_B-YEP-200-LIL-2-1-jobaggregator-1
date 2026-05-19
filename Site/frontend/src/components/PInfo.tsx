@@ -1,53 +1,55 @@
+import { useNavigate } from "react-router-dom";
+
 function PInfo() {
+    const navigate = useNavigate();
+
     return (
-        <div className="flex justify-center items-center flex-col w-[70%] h-[1000px] rounded-[20px]">
-            <div className="flex w-full h-[20%] rounded-tr-[20px] rounded-tl-[20px] justify-between bg-[#30363d] text-bold text-[36px] gap-30 px-3">
-                Prénom | Nom
-                <p></p>
-                <div className="flex h-full py-17">
-                    <button className="flex h-[10%]">
-                        Changer Le Nom et Le Prénom
-                    </button>
+        <div className="flex flex-row w-full h-full">
+            {/* <section className="flex flex-col bg-[#456745] w-[30%] h-full">
+                Menu
+            </section> */}
+            <section className="flex flex-col w-full h-full gap-[40px] py-[10px] px-[20px]">
+                <div className="text-bold text-[48px] text-[#FFFFFF]">
+                    Parametres du Compte
                 </div>
-            </div>
-            <div className="flex w-full h-[20%] justify-between bg-[#30363d] text-bold text-[36px] gap-30 px-3">
-                E-mail
-                <p></p>
-                <div className="flex h-full py-17">
-                    <button className="flex h-[10%]">
-                        Changer L'Email
-                    </button>
+                <div className="flex flex-row justify-between">
+                    <div className="flex flex-col">
+                        <p className="text-[28px] text-[#FFFFFF]">
+                            E-mail
+                        </p>
+                        <p className="text-[18px] text-[#939393]">
+                            adressemail@gmail.com
+                        </p>
+                    </div>
                 </div>
-            </div>
-            <div className="flex w-full h-[20%] justify-between bg-[#30363d] text-bold text-[36px] gap-30 px-3">
-                Numéro de Téléphone
-                <p></p>
-                <div className="flex h-full py-17">
-                    <button className="flex h-[10%]">
-                        Changer Le Numéro de Téléphone
+                {/* <div className="flex flex-row justify-between">
+                    <div className="flex flex-col">
+                        <p className="text-[28px] text-[#FFFFFF]">
+                            Téléphone
+                        </p>
+                        <p className="text-[18px] text-[#939393]">
+                            06 76 76 76 76
+                        </p>
+                    </div>
+                </div> */}
+                {/* <div className="flex flex-row justify-between">
+                    <p className="text-[18px] text-[#939393]">
+                        adressemail@gmail.com
+                    </p> */}
+                    <button type="button" className="flex border-[4px] items-center rounded-[20px] w-fit justify-start p-2 hover:scale-105 hover:border-[5px] duration-500 cursor-pointer" onClick={() => navigate("/login")}>
+                        <p className="text-bold text-[#3fb950] text-[22px]">
+                            Deconnexion
+                        </p>
                     </button>
-                </div>
-            </div>
-            <div className="flex w-full h-[20%] justify-between bg-[#30363d] text-bold text-[36px] gap-30 px-3">
-                Adresse
-                <p></p>
-                <div className="flex h-full py-17">
-                    <button className="flex h-[10%]">
-                        Changer L'Adresse
-                    </button>
-                </div>
-            </div>
-            <div className="flex w-full h-[20%] rounded-br-[20px] rounded-bl-[20px] justify-between bg-[#30363d] text-bold text-[36px] gap-30 px-3">
-                Mot de Passe
-                <p></p>
-                <div className="flex h-full py-17">
-                    <button className="flex h-[10%]">
-                        Changer Le Mot de Passe
-                    </button>
-                </div>
-            </div>
+                {/* </div> */}
+                <button type="button" className="flex border-[4px] items-center w-fit rounded-[20px] p-2 hover:text-[#d33333] hover:scale-105 hover:bg-[#25292e] duration-400 cursor-pointer">
+                    <p className="text-bold text-[#C80000] text-[22px]">
+                        Fermer le Compte
+                    </p>
+                </button>
+            </section>
         </div>
     )
 }
 
-export default PInfo
+export default PInfo;
