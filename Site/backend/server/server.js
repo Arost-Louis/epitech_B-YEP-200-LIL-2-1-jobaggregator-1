@@ -8,6 +8,7 @@ require("dotenv").config();
 
 const app = express();
 
+app.set('trust proxy', 1);
 
 
 /* ========================================================================================
@@ -63,17 +64,19 @@ app.use("/register", registerLimiter);
 
 
 
-const db = mysql.createConnection({
+const db = mysql.createPool({
   host: process.env.MYSQL_HOST,
   user: process.env.MYSQL_USER,
   password: process.env.MYSQL_PASSWORD,
   database: process.env.MYSQL_DATABASE,
   port: Number(process.env.MYSQL_PORT),
+  waitForConnections: true,
+  connectionLimit: 10,
 });
 
-db.connect(err => {
+db.getConnection((err, conn) => {
   if (err) console.error("Erreur MySQL :", err);
-  else console.log("Connecté à MySQL !");
+  else { console.log("Connecté à MySQL !"); conn.release(); }
 });
 
 module.exports.db = db;

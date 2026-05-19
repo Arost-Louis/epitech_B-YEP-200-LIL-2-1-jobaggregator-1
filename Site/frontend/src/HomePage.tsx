@@ -319,7 +319,7 @@ function Home() {
 
     const [loading, setLoading] = useState(true);
 
-    const [filters, setFilters] = useState<Filters>({
+    const [filters] = useState<Filters>({
         search: "",
         location: "",
         type: "",
@@ -376,8 +376,10 @@ function Home() {
                 }
             );
 
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
             const data = await res.json();
-            const list: JobOffer[] = data.data ?? data;
+            const list: JobOffer[] = Array.isArray(data.data) ? data.data : Array.isArray(data) ? data : [];
 
             setJobs(list);
             setTotalPages(data.totalPages ?? 1);
@@ -404,7 +406,7 @@ function Home() {
             {/* SEARCH + FILTERS */}
             <section className="flex flex-col w-full py-30 items-center gap-4">
                 <div className="flex justify-center w-[80%]">
-                    <SearchBar filters={filters} setFilters={setFilters} />
+                    <SearchBar />
                 </div>
 
                 {/* FILTRES DYNAMIQUES */}

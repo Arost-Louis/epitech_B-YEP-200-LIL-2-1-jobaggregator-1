@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
+import Footer from "./components/Footer";
+
 function Login() {
   const navigate = useNavigate();
   const [canRetry, setCanRetry] = useState(true);
@@ -49,9 +51,9 @@ function Login() {
 
 
   return (
-    <div className="w-full min-h-screen items-center flex justify-center gap-10 p-5 rounded-2xl">
-      <div className="flex w-[80%] md:w-[75%] lg:w-[600px] h-[75%] md:h-[70%] lg:h-[60%] relative z-0 overflow-hidden p-[2px] rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
-        <form onSubmit={handleSubmit} className="w-full h-full flex flex-col gap-4 bg-[#383838] rounded-[20px]">
+    <div className="w-screen min-h-[calc(100vh-32px)] items-center flex justify-center gap-10 p-5 rounded-2xl bg-[#0d1117]">
+      <div className="flex w-[80%] md:w-[75%] lg:w-[600px] relative z-0 overflow-hidden p-[2px] rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
+        <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4 bg-[#383838] rounded-[20px]">
 
 
           <div className="gap-8 flex flex-col">
@@ -84,7 +86,7 @@ function Login() {
               />
             </div>
 
-            <button type="submit" className="flex mx-auto btn w-[50%] h-[55px] bg-[#012ec9] rounded-[20px] hover:!shadow-[0px_5px_10px_#012397] hover:scale-110 active:scale-95 transition-all duration-300" type="submit" disabled={!canRetry}>
+            <button type="submit" className="flex mx-auto btn w-[50%] h-[55px] bg-[#012ec9] rounded-[20px] hover:!shadow-[0px_5px_10px_#012397] hover:scale-110 active:scale-95 transition-all duration-300" disabled={!canRetry}>
               {canRetry ? "Connexion" : "Attendez 5 secondes..."}
             </button>
 

@@ -89,7 +89,15 @@ function Offer_Big({ job }: OfferBigProps) {
 
             <div className="flex flex-col flex-1 px-5 py-4 rounded-bl-[10px] rounded-br-[10px] overflow-y-auto">
                 {job.descriptionPreview ? (
-                    <p className="text-gray-300 text-sm whitespace-pre-line leading-relaxed">{job.descriptionPreview}</p>
+                    <div
+                        className="prose prose-invert prose-sm max-w-none
+                   prose-p:text-gray-300 prose-p:leading-relaxed
+                   prose-h1:text-white prose-h2:text-white prose-h3:text-white
+                   prose-strong:text-white
+                   prose-li:text-gray-300
+                   prose-a:text-[#4ecdc4] prose-a:no-underline hover:prose-a:underline"
+                        dangerouslySetInnerHTML={{ __html: job.descriptionPreview }}
+                    />
                 ) : (
                     <p className="text-gray-500 text-sm italic">Aucune description disponible.</p>
                 )}
