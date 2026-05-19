@@ -19,9 +19,6 @@ function Account() {
             <section className="flex w-full justify-center items-center">
                 <PInfo />
             </section>
-            <section>
-            <Chatbot />
-            </section>
         </div>
     )
 }
