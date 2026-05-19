@@ -21,10 +21,10 @@ def fetch_data_from_db():
     try:
         conn = mysql.connector.connect(
             host=db_host,
-            user=os.getenv("MYSQL_USER", "root"),
-            password=os.getenv("MYSQL_PASSWORD", ""),
-            database=os.getenv("MYSQL_DATABASE", "JobAggregator"),
-            port=int(os.getenv("MYSQL_PORT", 3306))
+            user=os.getenv("MYSQL_USER"),
+            password=os.getenv("MYSQL_PASSWORD"),
+            database=os.getenv("MYSQL_DATABASE"),
+            port=int(os.getenv("MYSQL_PORT"))
         )
         
         query = """
