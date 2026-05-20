@@ -213,7 +213,17 @@ router.get("/internal/:id", internalAuth, async (req, res) => {
 router.get("/:id", auth, async (req, res) => {
     const jobId = req.params.id;
     try {
-        const [rows] = await db.query("SELECT * FROM job_offer WHERE id = ?", [jobId]);
+        const [rows] = await db.query(
+            `SELECT jo.*,
+                    sc.companyName, sc.companyHandle, sc.companyTypeExplicit,
+                    d.acceptRemote, d.remotePolicy, d.requiredExperience,
+                    d.salaryCurrency, d.salaryMax, d.salaryMin, d.salaryRecurrence, d.salaryMaxParYear
+             FROM job_offer jo
+             LEFT JOIN job_offer_smallCompany sc ON sc.smallCompany_id = jo.id
+             LEFT JOIN job_offer_details d ON d.details_id = jo.id
+             WHERE jo.id = ?`,
+            [jobId]
+        );
         if (rows.length === 0) {
             return res.status(404).json({ error: "Offre introuvable" });
         }
