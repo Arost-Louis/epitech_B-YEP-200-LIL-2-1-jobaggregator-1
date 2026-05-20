@@ -366,6 +366,48 @@ router.get("/user", auth, async (req, res) => {
 });
 
 
+
+/* ===============================================================
+ *                           DELETE USER CONNECTER
+ * =============================================================== */
+router.delete("/user", auth, async (req, res) => {
+    try {
+        const { password } = req.body;
+        if (!password)
+            return res.status(400).json({ error: "Mot de passe requis" });
+
+        const [rows] = await db.query(
+            `SELECT user.id, user.name, user.real_name, user.usage_name, user.email, user.birthdate, user.password, role.role
+             FROM user LEFT JOIN role ON user.id = role.user_id
+             WHERE user.id = ?`,
+            [req.user.id]
+        );
+
+        if (rows.length === 0)
+            return res.status(404).json({ error: "Utilisateur introuvable" });
+
+        const valid = await bcrypt.compare(password, rows[0].password);
+        if (!valid)
+            return res.status(401).json({ error: "Mot de passe incorrect" });
+
+        await db.query(`DELETE FROM role WHERE user_id = ?`, [req.user.id]);
+        await db.query(`DELETE FROM user WHERE id = ?`, [req.user.id]);
+
+        const { password: _, ...userWithoutPassword } = rows[0];
+        res.json(userWithoutPassword);
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Erreur serveur" });
+    }
+});
+
+
+
+
+
+
+
 /* ===============================================================*/
 /* ===============================================================*/
 /* ===============================================================*/
