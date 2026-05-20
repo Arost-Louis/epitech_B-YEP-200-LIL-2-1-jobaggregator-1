@@ -7,7 +7,7 @@ services:
     environment:
       - LT_LOAD_ONLY=fr,en,de,es,it,nl,pt,pl,ro,cs,hu,sv,da,fi
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5000/languages"]
+      test: ["CMD", "curl", "-f", "${BACKEND_URL_LANGUAGE}/languages"]
       interval: 10s
       timeout: 5s
       retries: 20
