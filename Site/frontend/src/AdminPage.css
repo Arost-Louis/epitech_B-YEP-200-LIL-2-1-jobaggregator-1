@@ -31,7 +31,8 @@
   color: #c9d1d9;
   padding: 8px 12px;
   border-radius: 6px;
-  width: 300px;
+  width: 100%;
+  max-width: 300px;
   font-size: 14px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -152,4 +153,24 @@
   text-align: center;
   color: #8b949e;
   font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .admin-header-section {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .admin-header-section h2 {
+    text-align: center;
+  }
+
+  .search-input {
+    max-width: 100%;
+  }
+
+  .admin-container {
+    padding: 1rem;
+  }
 }
