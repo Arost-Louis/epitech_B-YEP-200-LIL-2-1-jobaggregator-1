@@ -594,7 +594,7 @@ async function importFromAPI() {
 function msUntilMidnight() {
   const now = new Date();
   const next = new Date(now);
-  next.setHours(1, 0, 0, 0);
+  next.setHours(14, 45, 0, 0);
 
   // Si l'heure cible est déjà passée aujourd'hui → viser demain
   if (next.getTime() <= now.getTime()) {
