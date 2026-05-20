@@ -39,17 +39,11 @@ const FILTER_OPTIONS = [
                 label: "Expérience min (ans)",
                 type: "number",
             },
-            {
-                key: "profession.algoliaKeyword",
-                label: "Métier",
-                type: "text",
-            },
         ],
     },
     {
-        group: "Lieu & Remote",
+        group: "Remote",
         filters: [
-            { key: "formattedPlaces", label: "Lieu", type: "text" },
             {
                 key: "details.remotePolicy",
                 label: "Remote",
@@ -77,11 +71,6 @@ const FILTER_OPTIONS = [
         group: "Entreprise",
         filters: [
             {
-                key: "smallCompany.companyTypeExplicit",
-                label: "Type entreprise",
-                type: "text",
-            },
-            {
                 key: "premium",
                 label: "Premium",
                 type: "select",
@@ -90,8 +79,11 @@ const FILTER_OPTIONS = [
         ],
     },
     {
-        group: "Compétences",
-        filters: [{ key: "skillsList", label: "Compétence", type: "text" }],
+        group: "Favoris",
+        filters: [{
+            key: "Favoris", label: "Favoris", type: "select",
+            options: ["true", "false"]
+        }],
     },
 ];
 
@@ -319,7 +311,7 @@ function Home() {
 
     const [loading, setLoading] = useState(true);
 
-    const [filters] = useState<Filters>({
+    const [filters, setFilters] = useState<Filters>({
         search: "",
         location: "",
         type: "",
@@ -376,10 +368,8 @@ function Home() {
                 }
             );
 
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
             const data = await res.json();
-            const list: JobOffer[] = Array.isArray(data.data) ? data.data : Array.isArray(data) ? data : [];
+            const list: JobOffer[] = data.data ?? data;
 
             setJobs(list);
             setTotalPages(data.totalPages ?? 1);
@@ -406,7 +396,7 @@ function Home() {
             {/* SEARCH + FILTERS */}
             <section className="flex flex-col w-full py-30 items-center gap-4">
                 <div className="flex justify-center w-[80%]">
-                    <SearchBar />
+                    <SearchBar filters={filters} setFilters={setFilters} />
                 </div>
 
                 {/* FILTRES DYNAMIQUES */}

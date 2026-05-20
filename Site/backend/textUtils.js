@@ -92,7 +92,7 @@ async function translateToFr(text, sourceLang = "auto") {
     return data.translatedText || text;
 
   } catch (err) {
-    console.warn(`⚠️  LibreTranslate indisponible (${err.message}) — texte original conservé`);
+    //console.warn(`⚠️  LibreTranslate indisponible (${err.message}) — texte original conservé`);
     return text;
   }
 }
