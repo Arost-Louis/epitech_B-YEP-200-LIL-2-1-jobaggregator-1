@@ -5,6 +5,7 @@ import Footer from "./components/Footer";
 
 import Header from "./components/header";
 import PInfo from "./components/PInfo";
+import Chatbot from "./components/Chatbot";
 
 function Account() {
 

@@ -103,12 +103,12 @@ function Chatbot() {
             {isOpen ? (
                 <>
                     {/* Header */}
-                    <div className="flex flex-row bg-black w-full h-[10%] min-h-[48px] text-white">
-                        <div className="flex flex-1 items-center justify-center bg-pink-700 font-bold">
+                    <div className="flex flex-row bg-[#0d1117] w-full h-[10%] min-h-[48px] text-white">
+                        <div className="flex flex-1 items-center justify-center font-bold">
                             💼 EpiBot
                         </div>
                         <button
-                            className="w-[20%] bg-gray-600 hover:bg-gray-500 transition-colors"
+                            className="w-[20%] hover:bg-[#25292e] transition-colors cursor-pointer"
                             onClick={(e) => { e.stopPropagation(); setIsOpen(false); }}
                         >
                             ⬇️
