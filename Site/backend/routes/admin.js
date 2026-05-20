@@ -2,6 +2,7 @@ const express = require("express");
 const jwt = require("jsonwebtoken");
 const { auth, adminAuth } = require("../middleware/auth.js");
 const { db } = require("../db.js");
+const { importFromAPI } = require("../import_jobs.js");
 
 const router = express.Router();
 
@@ -116,11 +117,26 @@ router.delete("/jobs/:id", auth, adminAuth, async (req, res) => {
 });
 
 
+
+/* ===============================================================
+ *         Trigger job import from API (admin only)
+ * =============================================================== */
+
+router.post("/import-jobs", auth, adminAuth, async (req, res) => {
+    try {
+        importFromAPI().catch((err) => console.error("Import error:", err.message));
+        res.json({ success: true, message: "Import lancé en arrière-plan" });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Erreur serveur" });
+    }
+});
+
+
 /* ===============================================================*/
 /* =====================   ---   ================================*/
 /* ===============================================================*/
 /* ===============================================================*/
- 
 /* ===============================================================
  *                    Admin interface
  * =============================================================== */
