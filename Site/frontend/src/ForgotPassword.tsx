@@ -41,7 +41,7 @@ function ForgotPassword() {
 
   return (
     <div className="w-full flex flex-wrap justify-center gap-10 p-5 rounded-2xl">
-      <div className="w-[700px] h-[700px] relative z-0 overflow-hidden p-[3px] rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#024B00,#08E400,#024B00)] before:animate-[spin_4s_linear_infinite]">
+      <div className="w-[700px] h-[700px] relative z-0 overflow-hidden p-[3px] rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
         <form
           onSubmit={handleSubmit}
           className="w-full h-full flex flex-col gap-4 bg-[#383838] rounded-[20px]"
@@ -69,7 +69,7 @@ function ForgotPassword() {
 
             <button
               type="submit"
-              className="flex mx-auto btn w-[50%] h-[55px] bg-[#057500] rounded-[20px] hover:!shadow-[0px_5px_10px_#057500] hover:scale-110 active:scale-95 transition-all duration-300"
+              className="flex mx-auto btn w-full sm:w-[50%] h-[55px] bg-[#012ec9] text-[#FFFFFF] rounded-[20px] hover:!shadow-[0px_5px_10px_#012397] hover:scale-110 active:scale-95 transition-all duration-300"
               disabled={loading}
             >
               {loading ? "Envoi en cours..." : "Envoyer le lien"}
