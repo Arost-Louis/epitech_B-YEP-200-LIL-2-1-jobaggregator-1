@@ -26,7 +26,7 @@ createRoot(document.getElementById("root")!).render(
       <div className="flex flex-col min-h-screen bg-[#0d1117]">
         <div className="flex-1 flex flex-col">
           <Routes>
-            <Route path="/" element={<Login />} />
+            <Route path="/" element={<Landing />} />
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login />} />
             <Route path="/landing" element={<Landing />} />
