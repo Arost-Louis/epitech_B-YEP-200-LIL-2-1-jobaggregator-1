@@ -52,7 +52,7 @@ function Login() {
 
   return (
     <div className="w-screen min-h-[calc(100vh-32px)] items-center flex justify-center gap-10 p-5 rounded-2xl bg-[#0d1117]">
-      <div className="flex w-[80%] md:w-[75%] lg:w-[600px] relative z-0 overflow-hidden p-[2px] rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
+      <div className="flex w-[80%] md:w-[75%] lg:w-[600px] relative z-0 overflow-hidden p-2 rounded-[20px] before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
         <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4 bg-[#383838] rounded-[20px]">
 
 
@@ -102,7 +102,7 @@ function Login() {
               <div>
                 Pas encore inscrit ?
                 <button
-                  type="button" className="flex mx-auto btn btn-soft w-[30%] m-2 bg-[#000000] rounded-[20px] hover:!shadow-[0px_5px_10px_#FFFFFF] transition-all duration-300" onClick={() => navigate("/register")}>
+                  type="button" className="flex mx-auto btn btn-soft w-fit p-2 m-2 bg-[#000000] rounded-[20px] hover:!shadow-[0px_5px_10px_#FFFFFF] transition-all duration-300" onClick={() => navigate("/register")}>
                   Inscription
                 </button>
               </div>

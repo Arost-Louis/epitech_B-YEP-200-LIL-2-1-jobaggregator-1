@@ -51,15 +51,15 @@ function Register() {
     };
 
     return (
-        <div className="w-full h-[calc(100vh-32px)] flex flex-wrap justify-center gap-10">
-            <div className="w-[700px] h-full relative z-0 overflow-hidden p-[2px] rounded-2xl before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
+        <div className="w-full min-h-[calc(100vh-32px)] flex flex-wrap justify-center items-center gap-10 py-6 px-4">
+            <div className="w-full max-w-[700px] min-h-[80%] relative z-0 overflow-hidden p-[2px] rounded-2xl before:absolute before:inset-[-100%] before:z-[-1] before:bg-[conic-gradient(from_0deg,#0134e2,#0129b0,#0129b0)] before:animate-[spin_4s_linear_infinite]">
                 <div className="w-full h-full flex flex-col items-center bg-[#383838] p-5 rounded-2xl">
 
                     <form className="gap-8 w-full flex flex-col" onSubmit={handleRegister}>
-                        <div className="mx-auto font-bold text-[#e6ebff] text-[48px]">
+                        <div className="mx-auto font-bold text-[#e6ebff] text-[32px] sm:text-[48px]">
                             Inscription
                         </div>
-                        <div className="flex flex-col w-[70%] mx-auto">
+                        <div className="flex flex-col w-full sm:w-[70%] mx-auto">
                             Nom :
                             <input
                                 name="name"
@@ -71,7 +71,7 @@ function Register() {
                             />
                         </div>
 
-                        <div className="flex flex-col w-[70%] mx-auto">
+                        <div className="flex flex-col w-full sm:w-[70%] mx-auto">
                             Prénom :
                             <input
                                 name="real_name"
@@ -83,7 +83,7 @@ function Register() {
                             />
                         </div>
 
-                        <div className="flex flex-col w-[70%] mx-auto">
+                        <div className="flex flex-col w-full sm:w-[70%] mx-auto">
                             Prénom d'usage (facultatif):
                             <input
                                 name="usage_name"
@@ -94,7 +94,7 @@ function Register() {
                             />
                         </div>
 
-                        <div className="flex flex-col w-[70%] mx-auto">
+                        <div className="flex flex-col w-full sm:w-[70%] mx-auto">
                             E-mail :
                             <input
                                 name="email"
@@ -106,7 +106,7 @@ function Register() {
                             />
                         </div>
 
-                        <div className="flex flex-col w-[70%] mx-auto">
+                        <div className="flex flex-col w-full sm:w-[70%] mx-auto">
                             Date de naissance :
                             <input
                                 name="birthdate"
@@ -118,7 +118,7 @@ function Register() {
                             />
                         </div>
 
-                        <div className="flex flex-col w-[70%] mx-auto">
+                        <div className="flex flex-col w-full sm:w-[70%] mx-auto">
                             Mot de passe :
                             <input
                                 name="password"
@@ -130,7 +130,7 @@ function Register() {
                             />
                         </div>
 
-                        <div className="flex flex-col w-[70%] mx-auto">
+                        <div className="flex flex-col w-full sm:w-[70%] mx-auto">
                             Confirmer Mot de passe :
                             <input
                                 name="confirmPassword"
@@ -142,18 +142,15 @@ function Register() {
                             />
                         </div>
 
-                        <button className="flex mx-auto btn w-[50%] h-[55px] bg-[#012ec9] text-[#FFFFFF] rounded-[20px] hover:!shadow-[0px_5px_10px_#012397] hover:scale-110 active:scale-95 transition-all duration-300" type="submit">
+                        <button className="flex mx-auto btn w-full sm:w-[50%] h-[55px] bg-[#012ec9] text-[#FFFFFF] rounded-[20px] hover:!shadow-[0px_5px_10px_#012397] hover:scale-110 active:scale-95 transition-all duration-300" type="submit">
                             Inscription
                         </button>
 
                         <div className="flex flex-col mx-auto text-center">
                             Déja inscrit ?
-                            <button className="flex mx-auto btn btn-soft w-full m-2 bg-[#000000] rounded-[20px] hover:!shadow-[0px_5px_10px_#FFFFFF] transition-all duration-300" type="button" onClick={() => navigate("/login")}>
+                            <button className="flex mx-auto btn btn-soft w-fit p-2 m-2 bg-[#000000] rounded-[20px] hover:!shadow-[0px_5px_10px_#FFFFFF] transition-all duration-300" type="button" onClick={() => navigate("/login")}>
                                 Connexion
                             </button>
-                            <section>
-                                <Footer />
-                            </section>
                         </div>
                     </form>
                 </div >
