@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+
 export interface JobOffer {
     id: number;
     title: string;
@@ -68,6 +70,7 @@ function formatSalary(min?: number, max?: number, currency?: string, recurrence?
 }
 
 function Offer({ job, onSelect, isSelected }: OfferProps) {
+    const navigate = useNavigate();
     const companyDisplay = job.companyName || job.companyId || "Entreprise inconnue";
     const contractKey = job.contractTypes ?? "";
     const contractLabel = CONTRACT_LABELS[contractKey] ?? job.contractTypes ?? null;
@@ -87,10 +90,7 @@ function Offer({ job, onSelect, isSelected }: OfferProps) {
             {/* HEADER */}
             <div className="flex flex-row w-full bg-[#111111] items-center justify-between px-4 py-3 gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                    {/* Avatar entreprise */}
-                    <div className="shrink-0 w-7 h-7 rounded-md bg-[#1a6b6e]/30 flex items-center justify-center text-[#4ecdc4] text-xs font-bold uppercase">
-                        {companyDisplay.charAt(0)}
-                    </div>
+
                     <span className="text-white/80 text-sm font-medium truncate">{companyDisplay}</span>
                 </div>
 
@@ -153,7 +153,14 @@ function Offer({ job, onSelect, isSelected }: OfferProps) {
                 )}
 
                 <button
-                    onClick={(e) => { e.stopPropagation(); onSelect(job); }}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.innerWidth < 1024) {
+                            navigate(`/offer/${job.id}`);
+                        } else {
+                            onSelect(job);
+                        }
+                    }}
                     className="bg-[#123739] text-white text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-[#1a5558] transition-colors"
                 >
                     Voir Plus
