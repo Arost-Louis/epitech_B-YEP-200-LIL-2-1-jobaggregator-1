@@ -81,7 +81,8 @@ CREATE TABLE IF NOT EXISTS job_offer (
     type VARCHAR(255),
     application30Days BOOLEAN,
     reference VARCHAR(255),
-    ranking INT
+    ranking INT,
+    translated BOOLEAN NOT NULL DEFAULT false
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
  
 
