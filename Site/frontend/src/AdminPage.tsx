@@ -58,6 +58,20 @@ function Admin() {
     job.companyId?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const handleupdateJob = async () => {
+    try {
+      const res = await fetch(`${VITE_BACKEND_URL}/admin/import-jobs`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(await res.text());
+      alert("Import lancé en arrière-plan.");
+    } catch (error) {
+      console.error("Erreur lors du lancement de l'import :", error);
+    }
+  }
+
+
   const handleRoleChange = async (id: number, newRole: string) => {
     if (!window.confirm(`Changer le rôle en "${newRole}" ?`)) return;
     try {
@@ -102,13 +116,21 @@ function Admin() {
       <div className="admin-container">
         <div className="admin-header-section">
           <h2>Panneau d'Administration</h2>
-          <input 
-            type="text" 
-            className="search-input" 
-            placeholder="Rechercher..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+          <div className="flex flex-col items-end gap-2">
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Rechercher..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <button
+            onClick={handleupdateJob}
+              className="bg-[#012ec9] w-fit p-2 rounded-none hover:scale-105 transition-all duration-300"
+            >
+              Rafraichir les offres
+            </button>
+          </div>
         </div>
 
         <div className="admin-tabs">

@@ -1,14 +1,16 @@
 /**
  * textUtils.js
  * ─────────────────────────────────────────────────────────────────────────────
- * Pipeline : clean → détection (franc-min) → traduction (LibreTranslate)
+ * Pipeline en deux phases :
  *
- * Logique de décision :
- *   - locale === "fr"  → nettoyage seulement, pas de traduction
- *   - locale === "en" ou autre, ou absent → franc-min détecte la vraie langue
- *       · détecté "fra" ou "und" → nettoyage seulement
- *       · langue connue dans ISO3_TO_LIBRE → traduction avec code précis
- *       · langue inconnue → tentative avec source "auto" (LibreTranslate détecte)
+ *   Phase 1 — Import   : cleanText() uniquement (synchrone, pas de réseau)
+ *   Phase 2 — Traduction : processField() / processProfession() (async, LibreTranslate)
+ *
+ * Logique de traduction dans processField :
+ *   - locale === "fr"          → pas de traduction
+ *   - franc détecte "fra"/"und" → pas de traduction
+ *   - langue dans ISO3_TO_LIBRE → traduction avec code précis
+ *   - langue inconnue           → tentative avec source "auto"
  *
  * Dépendances : npm install franc-min html-entities
  *
@@ -24,10 +26,10 @@ const { franc } = require("franc-min");
 const { decode } = require("html-entities");
 const fetch = global.fetch || require("node-fetch");
 
-const LIBRE_URL = (process.env.LIBRETRANSLATE_URL || "http://localhost:5000").replace(/\/$/, "");
+const LIBRE_URL    = (process.env.LIBRETRANSLATE_URL || "http://localhost:5000").replace(/\/$/, "");
 const LIBRE_APIKEY = process.env.LIBRETRANSLATE_APIKEY || "";
 
-// ─── Nettoyage ────────────────────────────────────────────────────────────────
+// ─── Nettoyage (synchrone — utilisé pendant l'import) ────────────────────────
 
 function cleanText(str) {
   if (!str || typeof str !== "string") return str ?? null;
@@ -62,7 +64,7 @@ const ISO3_TO_LIBRE = {
   fra: "fr",
 };
 
-// ─── Traduction ───────────────────────────────────────────────────────────────
+// ─── Traduction via LibreTranslate (async) ────────────────────────────────────
 
 async function translateToFr(text, sourceLang = "auto") {
   if (!text) return text;
@@ -92,12 +94,14 @@ async function translateToFr(text, sourceLang = "auto") {
     return data.translatedText || text;
 
   } catch (err) {
-    console.warn(`⚠️  LibreTranslate indisponible (${err.message}) — texte original conservé`);
+    // console.warn(`⚠️  LibreTranslate indisponible (${err.message}) — texte original conservé`);
     return text;
   }
 }
 
-// ─── Pipeline complet ─────────────────────────────────────────────────────────
+// ─── Pipeline complet (nettoyage + détection + traduction) ───────────────────
+// À utiliser UNIQUEMENT dans la phase de traduction (translatePendingJobs),
+// pas pendant l'import.
 
 /**
  * @param {string|null} str
@@ -106,7 +110,7 @@ async function translateToFr(text, sourceLang = "auto") {
 async function processField(str, locale) {
   if (!str || typeof str !== "string") return str ?? null;
 
-  // Étape 1 — nettoyage
+  // Étape 1 — nettoyage (au cas où le texte brut serait passé directement)
   const cleaned = cleanText(str);
   if (!cleaned) return null;
 
@@ -133,10 +137,13 @@ async function processField(str, locale) {
  * @param {string|null} locale
  */
 async function processProfession(profession, locale) {
-  if (!profession || typeof profession !== "object") return profession;
+  if (!profession) return profession;
+  // mysql2 peut retourner le champ JSON déjà désérialisé en objet
+  const obj = typeof profession === "string" ? JSON.parse(profession) : profession;
+  if (typeof obj !== "object" || obj === null) return obj;
 
-  const result = { ...profession };
-  if (result.name) result.name = await processField(result.name, locale);
+  const result = { ...obj };
+  if (result.name)         result.name         = await processField(result.name, locale);
   if (result.categoryName) result.categoryName = await processField(result.categoryName, locale);
   return result;
 }
@@ -144,8 +151,8 @@ async function processProfession(profession, locale) {
 // ─── Export ───────────────────────────────────────────────────────────────────
 
 module.exports = {
-  cleanText,
-  translateToFr,
-  processField,
-  processProfession,
+  cleanText,          // Phase 1 — import   (synchrone)
+  translateToFr,      // Brique bas niveau   (async)
+  processField,       // Phase 2 — traduction (async)
+  processProfession,  // Phase 2 — traduction (async)
 };

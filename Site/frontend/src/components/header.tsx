@@ -49,22 +49,22 @@ function Header() {
                 <div className="flex flex-row h-[99%] w-[85%] p-5 gap-10 justify-end">
                     {isAdmin && (
                         <button
-                            className="bg-[#012ec9] w-[25%] h-full rounded-[20px] hover:scale-105 transition-all duration-300"
+                            className="bg-[#012ec9] w-fit h-full p-2 rounded-[20px] hover:scale-105 transition-all duration-300"
                             onClick={() => navigate("/admin")}
                         >
                             DASHBOARD
                         </button>
                     )}
-                    <button className="bg-[#242424] w-[25%] h-full rounded-[20px]">
+                    <button className="bg-[#242424] w-fit h-full rounded-[20px] p-2 hover:scale-105 duration-300">
                         TROUVER UNE ENTREPRISE
                     </button>
-                    <button className="bg-[#242424] w-[20%] h-[80%] rounded-[20px]">
+                    <button className="bg-[#242424] w-fit h-full rounded-[20px] p-2 hover:scale-105 duration-300">
                         TROUVER UN EMPLOI
                     </button>
                     {isLoggedIn ? (
                         <div className="relative">
                             <button
-                                className="bg-[#242424] w-[20%] h-[80%] rounded-[20px]"
+                                className="bg-[#242424] w-fit h-full rounded-[20px] p-2 hover:scale-105 duration-300"
                                 onClick={() => setIsOpen(!isOpen)}
                             >
                                 👤
@@ -82,7 +82,7 @@ function Header() {
                         </div>
                     ) : (
                         <button
-                            className="bg-[#242424] w-[20%] h-[80%] rounded-[20px]"
+                            className="bg-[#242424] w-fit h-full rounded-[20px] p-2 hover:scale-105 duration-300"
                             onClick={() => navigate("/login")}
                         >
                             CONNEXION

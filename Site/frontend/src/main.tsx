@@ -32,7 +32,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/landing" element={<Landing />} />
             <Route path="/homepage" element={<PrivateRoute><Home /></PrivateRoute>} />
             <Route path="/account" element={<PrivateRoute><Account /></PrivateRoute>} />
-            <Route path="/offer" element={<PrivateRoute><OfferPage /></PrivateRoute>} />
+            <Route path="/offer/:id" element={<PrivateRoute><OfferPage /></PrivateRoute>} />
             <Route path="/admin" element={<PrivateRoute><Admin /></PrivateRoute>} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
