@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import type { JobOffer } from "./Offer";
 
 const CONTRACT_LABELS: Record<string, string> = {
@@ -17,9 +18,60 @@ const REMOTE_LABELS: Record<string, string> = {
 
 interface OfferBigProps {
     job: JobOffer | null;
+    standalone?: boolean;
 }
 
-function Offer_Big({ job }: OfferBigProps) {
+function Offer_Big({ job, standalone = false }: OfferBigProps) {
+    const [isFavorite, setIsFavorite] = useState(false);
+    const [favLoading, setFavLoading] = useState(false);
+    const [favMessage, setFavMessage] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!job) return;
+        const token = sessionStorage.getItem("token");
+        if (!token) return;
+
+        fetch(`${import.meta.env.VITE_BACKEND_URL}/jobs/favorites`, {
+            headers: { Authorization: `Bearer ${token}` },
+        })
+            .then(r => r.ok ? r.json() : [])
+            .then((favorites: { id: number | string }[]) => {
+                setIsFavorite(favorites.some(f => String(f.id) === String(job.id)));
+            })
+            .catch(() => { });
+    }, [job?.id]);
+
+    const toggleFavorite = async () => {
+        if (!job) return;
+        const token = sessionStorage.getItem("token");
+        if (!token) {
+            setFavMessage("Connectez-vous pour ajouter aux favoris");
+            return;
+        }
+
+        setFavLoading(true);
+        setFavMessage(null);
+        try {
+            const method = isFavorite ? "DELETE" : "POST";
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/jobs/${job.id}/favorite`, {
+                method,
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (res.ok || res.status === 409) {
+                setIsFavorite(!isFavorite);
+                setFavMessage(isFavorite ? "Retiré des favoris" : "Ajouté aux favoris !");
+                setTimeout(() => setFavMessage(null), 2000);
+            } else {
+                setFavMessage("Erreur, réessayez");
+            }
+        } catch {
+            setFavMessage("Erreur réseau");
+        } finally {
+            setFavLoading(false);
+        }
+    };
+
     if (!job) {
         return (
             <div className="flex flex-col bg-[#2a2a2a] w-full min-h-screen rounded-[10px] items-center justify-center">
@@ -42,19 +94,35 @@ function Offer_Big({ job }: OfferBigProps) {
     })();
 
     return (
-        <div className="flex flex-col bg-[#2a2a2a] w-full min-h-screen rounded-[10px] sticky top-4">
+        <div className={`flex flex-col bg-[#2a2a2a] w-full rounded-[10px] ${standalone ? "" : "min-h-screen sticky top-4"}`}>
             <div className="flex flex-col bg-[#111111] w-full rounded-tl-[10px] rounded-tr-[10px] gap-3 p-5">
                 <div>
-                    <div className="text-xl font-bold text-white">{job.title}</div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <div className="text-xl font-bold text-white">{job.title}</div>
+                        {/* BADGE PREMIUM */}
+                        {job.premium && (
+                            <span className="flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">
+                                ★ Premium
+                            </span>
+                        )}
+                    </div>
                     <div className="text-gray-400 mt-1">{companyDisplay}</div>
                 </div>
-                <a
-                    className="inline-block w-fit bg-[#123739] text-white rounded-[10px] px-5 py-2 hover:bg-[#1a5558] transition-colors text-sm font-medium"
-                    href="#"
-                    onClick={e => e.preventDefault()}
-                >
-                    Postuler
-                </a>
+                <div className="flex flex-col gap-1">
+                    <button
+                        className={`inline-block w-fit rounded-[10px] px-5 py-2 transition-colors text-sm font-medium disabled:opacity-50 ${isFavorite
+                                ? "bg-[#3a1212] text-white hover:bg-[#5a1a1a]"
+                                : "bg-[#123739] text-white hover:bg-[#1a5558]"
+                            }`}
+                        onClick={toggleFavorite}
+                        disabled={favLoading}
+                    >
+                        {favLoading ? "..." : isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+                    </button>
+                    {favMessage && (
+                        <span className="text-xs text-gray-400">{favMessage}</span>
+                    )}
+                </div>
             </div>
 
             <div className="flex flex-wrap gap-2 px-5 py-3 bg-[#1a1a1a]">
@@ -87,9 +155,17 @@ function Offer_Big({ job }: OfferBigProps) {
                 </div>
             )}
 
-            <div className="flex flex-col flex-1 px-5 py-4 rounded-bl-[10px] rounded-br-[10px] overflow-y-auto">
+            <div className={`flex flex-col flex-1 px-5 py-4 rounded-bl-[10px] rounded-br-[10px] ${standalone ? "" : "overflow-y-auto"}`}>
                 {job.descriptionPreview ? (
-                    <p className="text-gray-300 text-sm whitespace-pre-line leading-relaxed">{job.descriptionPreview}</p>
+                    <div
+                        className="prose prose-invert prose-sm max-w-none
+                   prose-p:text-gray-300 prose-p:leading-relaxed
+                   prose-h1:text-white prose-h2:text-white prose-h3:text-white
+                   prose-strong:text-white
+                   prose-li:text-gray-300
+                   prose-a:text-[#4ecdc4] prose-a:no-underline hover:prose-a:underline"
+                        dangerouslySetInnerHTML={{ __html: job.descriptionPreview }}
+                    />
                 ) : (
                     <p className="text-gray-500 text-sm italic">Aucune description disponible.</p>
                 )}

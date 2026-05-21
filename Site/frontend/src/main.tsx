@@ -16,7 +16,7 @@ import Footer from "./components/Footer.tsx";
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const token = sessionStorage.getItem("token");
-  return token ? <>{children}</> : <Navigate to="/login" replace />;
+  return token ? <>{children}</> : <Navigate to="/" replace />;
 }
 
 

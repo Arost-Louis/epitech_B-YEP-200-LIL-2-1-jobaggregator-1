@@ -1,5 +1,5 @@
-const nodemailer = require("nodemailer");// verification par mail
-const crypto = require("crypto");// verification par mail
+const nodemailer = require("nodemailer");
+const crypto = require("crypto");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -73,7 +73,7 @@ router.post("/register", async (req, res) => {
         const hashed = await bcrypt.hash(password, parseInt(process.env.COUNT));
 
         const verifyToken = crypto.randomBytes(parseInt(process.env.RANDOM)).toString("hex");
-        const verifyExpires = new Date(Date.now() + 60 * 60 * 1000); // 1h
+        const verifyExpires = new Date(Date.now() + 60 * 60 * 1000);
 
         const [result] = await db.query(
             `INSERT INTO user
@@ -85,8 +85,6 @@ router.post("/register", async (req, res) => {
 
 
 
-// Permet de mettre le role user par défaut.
-// On pourra modifié cela par la suite avec des demandes pour vérification.
         await db.query(
             "INSERT INTO role (user_id) VALUES (?)",
             [result.insertId]
@@ -95,7 +93,7 @@ router.post("/register", async (req, res) => {
 
         const verifyLink = `${process.env.BACKEND_URL}/verify-email?token=${verifyToken}`;
 
-        const prenom = usage_name || real_name; // Renvoie le prénom de la personne pour la vérification par mail
+        const prenom = usage_name || real_name;
 
         await transporter.sendMail({
             from: `"EpiJob" <${process.env.SMTP_FROM}>`,
@@ -235,7 +233,7 @@ router.post("/forgot-password", async (req, res) => {
 
         const user = users[0];
         const resetToken = crypto.randomBytes(parseInt(process.env.RANDOM)).toString("hex");
-        const resetExpires = new Date(Date.now() + 30 * 60 * 1000); // 30 min en ms
+        const resetExpires = new Date(Date.now() + 30 * 60 * 1000);
 
         await db.query(
             "UPDATE user SET reset_token = ?, reset_expires = ? WHERE id = ?",
@@ -364,6 +362,48 @@ router.get("/user", auth, async (req, res) => {
         res.status(500).json({ error: "Erreur serveur" });
     }
 });
+
+
+
+/* ===============================================================
+ *                           DELETE USER CONNECTER
+ * =============================================================== */
+router.delete("/user", auth, async (req, res) => {
+    try {
+        const { password } = req.body;
+        if (!password)
+            return res.status(400).json({ error: "Mot de passe requis" });
+
+        const [rows] = await db.query(
+            `SELECT user.id, user.name, user.real_name, user.usage_name, user.email, user.birthdate, user.password, role.role
+             FROM user LEFT JOIN role ON user.id = role.user_id
+             WHERE user.id = ?`,
+            [req.user.id]
+        );
+
+        if (rows.length === 0)
+            return res.status(404).json({ error: "Utilisateur introuvable" });
+
+        const valid = await bcrypt.compare(password, rows[0].password);
+        if (!valid)
+            return res.status(401).json({ error: "Mot de passe incorrect" });
+
+        await db.query(`DELETE FROM role WHERE user_id = ?`, [req.user.id]);
+        await db.query(`DELETE FROM user WHERE id = ?`, [req.user.id]);
+
+        const { password: _, ...userWithoutPassword } = rows[0];
+        res.json(userWithoutPassword);
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Erreur serveur" });
+    }
+});
+
+
+
+
+
 
 
 /* ===============================================================*/

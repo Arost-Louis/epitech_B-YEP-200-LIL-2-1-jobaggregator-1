@@ -1,4 +1,18 @@
 services:
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - LT_LOAD_ONLY=fr,en,de,es,it,nl,pt,pl,ro,cs,hu,sv,da,fi
+    healthcheck:
+      test: ["CMD", "curl", "-f", "${BACKEND_URL_LANGUAGE}/languages"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+      
   backend:
     build:
       context: ./Site/backend
@@ -13,6 +27,7 @@ services:
       - "${PORT}:${PORT}"
     depends_on:
       - database
+      - libretranslate
     volumes:
       - ./bot.js:/app/bot.js
       - ./filter.js:/app/filter.js
@@ -46,7 +61,8 @@ services:
     volumes:
       - db_data:/var/lib/mysql
       - ./Job_Aggregator.sql:/docker-entrypoint-initdb.d/Job_Aggregator.sql
-    
+  
+
 volumes:
   db_data:
 

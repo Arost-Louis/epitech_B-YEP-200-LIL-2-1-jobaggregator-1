@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+
 export interface JobOffer {
     id: number;
     title: string;
@@ -14,6 +16,7 @@ export interface JobOffer {
     salaryMin?: number;
     salaryRecurrence?: string;
     salaryMaxParYear?: number;
+    premium?: boolean;
 }
 
 interface OfferProps {
@@ -40,17 +43,13 @@ const CONTRACT_COLORS: Record<string, string> = {
     partTime: "bg-pink-900/60 text-pink-300 border border-pink-700/50",
 };
 
-// L'API peut renvoyer différentes valeurs selon la source (Algolia vs backend)
 const REMOTE_LABELS: Record<string, string> = {
-    // valeurs Algolia
     fulltime: "Full remote",
     partial: "Hybride",
     none: "Sur site",
-    // valeurs possibles backend
     full_remote: "Full remote",
     hybrid: "Hybride",
     on_site: "Sur site",
-    // variantes observées
     fullTime: "Full remote",
     partTime: "Hybride",
 };
@@ -58,7 +57,6 @@ const REMOTE_LABELS: Record<string, string> = {
 function formatSalary(min?: number, max?: number, currency?: string, recurrence?: string): string | null {
     if (!min && !max) return null;
     const cur = currency === "EUR" ? "€" : (currency ?? "€");
-    // Les valeurs de l'API sont déjà en k — on affiche "75k€ – 90k€ / an"
     const fmt = (v: number) => `${v}k${cur}`;
     const rec = recurrence === "yearly" ? "/ an" : recurrence === "monthly" ? "/ mois" : "";
     if (min && max) return `${fmt(min)} – ${fmt(max)} ${rec}`.trim();
@@ -68,6 +66,7 @@ function formatSalary(min?: number, max?: number, currency?: string, recurrence?
 }
 
 function Offer({ job, onSelect, isSelected }: OfferProps) {
+    const navigate = useNavigate();
     const companyDisplay = job.companyName || job.companyId || "Entreprise inconnue";
     const contractKey = job.contractTypes ?? "";
     const contractLabel = CONTRACT_LABELS[contractKey] ?? job.contractTypes ?? null;
@@ -78,20 +77,28 @@ function Offer({ job, onSelect, isSelected }: OfferProps) {
     return (
         <div
             onClick={() => onSelect(job)}
-            className={`flex flex-col w-full bg-[#2a2a2a] rounded-xl break-words cursor-pointer transition-all duration-200 overflow-hidden ${
+            className={`flex flex-col w-full rounded-xl break-words cursor-pointer transition-all duration-200 overflow-hidden ${
+                job.premium
+                    ? "bg-[#1e1a0e] border border-yellow-500/40 shadow-md shadow-yellow-500/10"
+                    : "bg-[#2a2a2a]"
+            } ${
                 isSelected
                     ? "ring-2 ring-[#1a6b6e] shadow-lg shadow-[#1a6b6e]/10"
                     : "hover:bg-[#303030] hover:shadow-md"
             }`}
         >
             {/* HEADER */}
-            <div className="flex flex-row w-full bg-[#111111] items-center justify-between px-4 py-3 gap-2">
+            <div className={`flex flex-row w-full items-center justify-between px-4 py-3 gap-2 ${
+                job.premium ? "bg-[#12100a]" : "bg-[#111111]"
+            }`}>
                 <div className="flex items-center gap-2 min-w-0">
-                    {/* Avatar entreprise */}
-                    <div className="shrink-0 w-7 h-7 rounded-md bg-[#1a6b6e]/30 flex items-center justify-center text-[#4ecdc4] text-xs font-bold uppercase">
-                        {companyDisplay.charAt(0)}
-                    </div>
                     <span className="text-white/80 text-sm font-medium truncate">{companyDisplay}</span>
+                    {/* BADGE PREMIUM */}
+                    {job.premium && (
+                        <span className="shrink-0 flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">
+                            ★ Premium
+                        </span>
+                    )}
                 </div>
 
                 {contractLabel && (
@@ -105,7 +112,6 @@ function Offer({ job, onSelect, isSelected }: OfferProps) {
             <div className="flex flex-col flex-1 px-4 pt-3 pb-2 gap-2">
                 <div className="text-white font-semibold text-sm leading-snug">{job.title}</div>
 
-                {/* META : lieu, remote, expérience */}
                 <div className="flex flex-wrap gap-x-3 gap-y-1">
                     {job.formattedPlaces && (
                         <span className="flex items-center gap-1 text-gray-400 text-xs">
@@ -136,7 +142,6 @@ function Offer({ job, onSelect, isSelected }: OfferProps) {
                     )}
                 </div>
 
-                {/* DESCRIPTION */}
                 {job.descriptionPreview && (
                     <p className="text-gray-400 text-xs line-clamp-2 leading-relaxed">
                         {job.descriptionPreview}
@@ -144,7 +149,7 @@ function Offer({ job, onSelect, isSelected }: OfferProps) {
                 )}
             </div>
 
-            {/* FOOTER : salaire + bouton */}
+            {/* FOOTER */}
             <div className="flex items-center justify-between px-4 py-2.5 border-t border-white/5 mt-1">
                 {salary ? (
                     <span className="text-[#4ecdc4] text-xs font-medium">{salary}</span>
@@ -153,7 +158,14 @@ function Offer({ job, onSelect, isSelected }: OfferProps) {
                 )}
 
                 <button
-                    onClick={(e) => { e.stopPropagation(); onSelect(job); }}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.innerWidth < 1024) {
+                            navigate(`/offer/${job.id}`);
+                        } else {
+                            onSelect(job);
+                        }
+                    }}
                     className="bg-[#123739] text-white text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-[#1a5558] transition-colors"
                 >
                     Voir Plus

@@ -23,8 +23,7 @@ router.get("/", auth, async (req, res) => {
     const location = req.query.location?.trim() || null;
     const type     = req.query.type?.trim()     || null;
 
-    // ── Filtres dynamiques (FilterBar) ───────────────────────────
-    // Le frontend envoie les labels affichés (ex: "CDI"), on les mappe vers les valeurs BDD
+
     const CONTRACT_MAP = {
         "CDI":          "permanent",
         "CDD":          "fixedTerm",
@@ -37,7 +36,7 @@ router.get("/", auth, async (req, res) => {
         "Full remote":  "fulltime",
         "Hybride":      "partial",
         "Sur site":     "none",
-        // aussi accepter les valeurs brutes au cas où
+
         "full_remote":  "fulltime",
         "hybrid":       "partial",
         "on_site":      "none",
@@ -61,7 +60,11 @@ router.get("/", auth, async (req, res) => {
     const skillsList     = req.query.skillsList?.trim() || null;
     const professionKeyword = req.query["profession.algoliaKeyword"]?.trim() || null;
 
-    // ── Construction dynamique de la WHERE clause ─────────────────
+    // ── Filtre Favoris ────────────────────────────────────────────
+
+    const favoritesOnly = req.query.Favoris === "true";
+
+
     const conditions = [];
     const params = [];
 
@@ -75,13 +78,13 @@ router.get("/", auth, async (req, res) => {
         params.push(`%${location}%`);
     }
 
-    // type vient de la SearchBar legacy (déjà en valeur BDD)
+
     if (type) {
         conditions.push("jo.contractTypes = ?");
         params.push(type);
     }
 
-    // contractTypes vient de la FilterBar (mappé ci-dessus)
+
     if (contractTypes) {
         conditions.push("jo.contractTypes = ?");
         params.push(contractTypes);
@@ -132,11 +135,19 @@ router.get("/", auth, async (req, res) => {
         : "";
 
     try {
+        const userId = req.user.id;
+
+
+        const favJoin = favoritesOnly
+            ? `INNER JOIN fav_job_offer fav ON fav.job_offer_id = jo.id AND fav.USER_ID = ${db.escape(userId)}`
+            : "";
+
         const [[{ total }]] = await db.query(
             `SELECT COUNT(*) as total
              FROM job_offer jo
              LEFT JOIN job_offer_smallCompany sc ON sc.smallCompany_id = jo.id
              LEFT JOIN job_offer_details d ON d.details_id = jo.id
+             ${favJoin}
              ${whereClause}`,
             params
         );
@@ -149,8 +160,9 @@ router.get("/", auth, async (req, res) => {
              FROM job_offer jo
              LEFT JOIN job_offer_smallCompany sc ON sc.smallCompany_id = jo.id
              LEFT JOIN job_offer_details d ON d.details_id = jo.id
+             ${favJoin}
              ${whereClause}
-             ORDER BY jo.publishDate DESC
+             ORDER BY jo.premium DESC, jo.publishDate DESC
              LIMIT ? OFFSET ?`,
             [...params, limit, offset]
         );
@@ -213,7 +225,17 @@ router.get("/internal/:id", internalAuth, async (req, res) => {
 router.get("/:id", auth, async (req, res) => {
     const jobId = req.params.id;
     try {
-        const [rows] = await db.query("SELECT * FROM job_offer WHERE id = ?", [jobId]);
+        const [rows] = await db.query(
+            `SELECT jo.*,
+                    sc.companyName, sc.companyHandle, sc.companyTypeExplicit,
+                    d.acceptRemote, d.remotePolicy, d.requiredExperience,
+                    d.salaryCurrency, d.salaryMax, d.salaryMin, d.salaryRecurrence, d.salaryMaxParYear
+             FROM job_offer jo
+             LEFT JOIN job_offer_smallCompany sc ON sc.smallCompany_id = jo.id
+             LEFT JOIN job_offer_details d ON d.details_id = jo.id
+             WHERE jo.id = ?`,
+            [jobId]
+        );
         if (rows.length === 0) {
             return res.status(404).json({ error: "Offre introuvable" });
         }
@@ -282,6 +304,8 @@ router.delete("/:id/favorite", auth, async (req, res) => {
         res.status(500).json({ error: "Erreur serveur" });
     }
 });
+
+
 
 
 /* ===============================================================*/
