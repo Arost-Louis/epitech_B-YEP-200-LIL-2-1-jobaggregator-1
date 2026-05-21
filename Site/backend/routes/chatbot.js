@@ -73,8 +73,7 @@ router.post("/", chatLimiter, async (req, res) => {
             body: JSON.stringify({
                 model:    MODEL,
                 messages: [
-                    { role: "system", content: systemPrompt },
-                    { role: "user",   content: message },
+                    { role: "user", content: `${systemPrompt}\n\n${message}` },
                 ],
                 temperature: 0.3,
                 max_tokens:  1800,
