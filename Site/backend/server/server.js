@@ -18,7 +18,7 @@ app.set('trust proxy', 1);
 
 const rateLimit = require("express-rate-limit");
 
-// Permet d'éviter / limiter les tentatives de brute-force
+
 const loginLimiter = rateLimit({
   windowMs: 5 * 1000,
   max: 3,
@@ -26,7 +26,7 @@ const loginLimiter = rateLimit({
 });
 
 
-// Permet d'éviter la création de trop de compte sur la même IP
+
 const registerLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,

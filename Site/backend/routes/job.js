@@ -23,8 +23,7 @@ router.get("/", auth, async (req, res) => {
     const location = req.query.location?.trim() || null;
     const type     = req.query.type?.trim()     || null;
 
-    // ── Filtres dynamiques (FilterBar) ───────────────────────────
-    // Le frontend envoie les labels affichés (ex: "CDI"), on les mappe vers les valeurs BDD
+
     const CONTRACT_MAP = {
         "CDI":          "permanent",
         "CDD":          "fixedTerm",
@@ -37,7 +36,7 @@ router.get("/", auth, async (req, res) => {
         "Full remote":  "fulltime",
         "Hybride":      "partial",
         "Sur site":     "none",
-        // aussi accepter les valeurs brutes au cas où
+
         "full_remote":  "fulltime",
         "hybrid":       "partial",
         "on_site":      "none",
@@ -62,10 +61,10 @@ router.get("/", auth, async (req, res) => {
     const professionKeyword = req.query["profession.algoliaKeyword"]?.trim() || null;
 
     // ── Filtre Favoris ────────────────────────────────────────────
-    // "false" est ignoré : sans JOIN on retourne toutes les offres, c'est le comportement par défaut
+
     const favoritesOnly = req.query.Favoris === "true";
 
-    // ── Construction dynamique de la WHERE clause ─────────────────
+
     const conditions = [];
     const params = [];
 
@@ -79,13 +78,13 @@ router.get("/", auth, async (req, res) => {
         params.push(`%${location}%`);
     }
 
-    // type vient de la SearchBar legacy (déjà en valeur BDD)
+
     if (type) {
         conditions.push("jo.contractTypes = ?");
         params.push(type);
     }
 
-    // contractTypes vient de la FilterBar (mappé ci-dessus)
+
     if (contractTypes) {
         conditions.push("jo.contractTypes = ?");
         params.push(contractTypes);
@@ -138,9 +137,7 @@ router.get("/", auth, async (req, res) => {
     try {
         const userId = req.user.id;
 
-        // INNER JOIN sur fav_job_offer uniquement si Favoris=true
-        // On utilise db.escape() pour l'userId car ce param est hors du tableau `params`
-        // partagé avec les autres filtres — l'injecter via ? décalerait tous les indices.
+
         const favJoin = favoritesOnly
             ? `INNER JOIN fav_job_offer fav ON fav.job_offer_id = jo.id AND fav.USER_ID = ${db.escape(userId)}`
             : "";

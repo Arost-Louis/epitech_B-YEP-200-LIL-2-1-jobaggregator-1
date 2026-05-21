@@ -119,7 +119,6 @@ function FilterBar({
     const allFilters = FILTER_OPTIONS.flatMap((g) => g.filters);
     const selectedFilter = allFilters.find((f) => f.key === selectedKey);
 
-    // Ferme le menu si on clique ailleurs
     useEffect(() => {
         const handler = (e: MouseEvent) => {
             if (ref.current && !ref.current.contains(e.target as Node)) {
@@ -308,19 +307,15 @@ function Home() {
 
     const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
 
-    // Re-fetch quand la page change
     useEffect(() => {
         fetchJobs(currentPage, filters, activeFilters);
     }, [currentPage]);
 
-    // Reset page 1 et re-fetch quand les filtres de base changent
-    // Un seul useEffect qui réagit à tout
     useEffect(() => {
         setCurrentPage(1);
         fetchJobs(1, filters, activeFilters);
     }, [filters, activeFilters]);
 
-    // Séparé pour la pagination uniquement
     useEffect(() => {
         fetchJobs(currentPage, filters, activeFilters);
     }, [currentPage]);
@@ -332,7 +327,6 @@ function Home() {
         filtersParam: Filters,
         dynamicFilters: ActiveFilter[]
     ) => {
-        // Annule le fetch précédent s'il est encore en cours
         if (fetchAbortRef.current) {
             fetchAbortRef.current.abort();
         }
@@ -360,7 +354,7 @@ function Home() {
                 `${import.meta.env.VITE_BACKEND_URL}/jobs?${query.toString()}`,
                 {
                     headers: { Authorization: `Bearer ${token}` },
-                    signal: controller.signal, // ← annulation
+                    signal: controller.signal,
                 }
             );
 
@@ -376,7 +370,6 @@ function Home() {
             setTotalPages(data.totalPages ?? 1);
             setSelectedJob(sorted.length > 0 ? sorted[0] : null);
         } catch (err: unknown) {
-            // On ignore l'erreur si c'est une annulation volontaire
             if (err instanceof Error && err.name === "AbortError") return;
             console.error("Erreur fetch jobs:", err);
         } finally {

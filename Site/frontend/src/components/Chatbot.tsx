@@ -65,7 +65,6 @@ function Chatbot() {
 
             const data = await response.json();
 
-            // Gestion du rate limit serveur (429)
             if (response.status === 429) {
                 setMessages((prev) => [
                     ...prev,
