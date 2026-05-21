@@ -35,8 +35,14 @@ def resum():
         if cached:
             return jsonify({"resume": cached})
 
-    job_data = recover_data(id_annonce)
+
+    try:
+        job_data = recover_data(id_annonce)
+    except RuntimeError as e:
+        return jsonify({"error": str(e)}), 404
+
     summary = rep_llm(job_data)
+
 
     os.makedirs("job", exist_ok=True)
     with open(cache_path, 'w') as f:
