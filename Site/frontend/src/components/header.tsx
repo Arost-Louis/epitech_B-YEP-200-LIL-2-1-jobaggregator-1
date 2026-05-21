@@ -55,12 +55,6 @@ function Header() {
                             DASHBOARD
                         </button>
                     )}
-                    <button className="bg-[#242424] w-fit h-full rounded-[20px] p-2 hover:scale-105 duration-300">
-                        TROUVER UNE ENTREPRISE
-                    </button>
-                    <button className="bg-[#242424] w-fit h-full rounded-[20px] p-2 hover:scale-105 duration-300">
-                        TROUVER UN EMPLOI
-                    </button>
                     {isLoggedIn ? (
                         <div className="relative">
                             <button

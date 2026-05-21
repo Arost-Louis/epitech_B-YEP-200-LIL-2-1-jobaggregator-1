@@ -16,7 +16,7 @@ import Footer from "./components/Footer.tsx";
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const token = sessionStorage.getItem("token");
-  return token ? <>{children}</> : <Navigate to="/login" replace />;
+  return token ? <>{children}</> : <Navigate to="/" replace />;
 }
 
 
@@ -25,18 +25,20 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <div className="flex flex-col min-h-screen bg-[#0d1117]">
         <div className="flex-1 flex flex-col">
-          <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/landing" element={<Landing />} />
-            <Route path="/homepage" element={<PrivateRoute><Home /></PrivateRoute>} />
-            <Route path="/account" element={<PrivateRoute><Account /></PrivateRoute>} />
-            <Route path="/offer/:id" element={<PrivateRoute><OfferPage /></PrivateRoute>} />
-            <Route path="/admin" element={<PrivateRoute><Admin /></PrivateRoute>} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-          </Routes>
+          <main>
+            <Routes>
+              <Route path="/" element={<Landing />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/landing" element={<Landing />} />
+              <Route path="/homepage" element={<PrivateRoute><Home /></PrivateRoute>} />
+              <Route path="/account" element={<PrivateRoute><Account /></PrivateRoute>} />
+              <Route path="/offer" element={<PrivateRoute><OfferPage /></PrivateRoute>} />
+              <Route path="/admin" element={<PrivateRoute><Admin /></PrivateRoute>} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+            </Routes>
+          </main>
           <Footer />
         </div>
       </div>

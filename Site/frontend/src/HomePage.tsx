@@ -68,17 +68,6 @@ const FILTER_OPTIONS = [
         ],
     },
     {
-        group: "Entreprise",
-        filters: [
-            {
-                key: "premium",
-                label: "Premium",
-                type: "select",
-                options: ["true", "false"],
-            },
-        ],
-    },
-    {
         group: "Favoris",
         filters: [{
             key: "Favoris", label: "Favoris", type: "select",
@@ -130,7 +119,6 @@ function FilterBar({
     const allFilters = FILTER_OPTIONS.flatMap((g) => g.filters);
     const selectedFilter = allFilters.find((f) => f.key === selectedKey);
 
-    // Ferme le menu si on clique ailleurs
     useEffect(() => {
         const handler = (e: MouseEvent) => {
             if (ref.current && !ref.current.contains(e.target as Node)) {
@@ -319,28 +307,32 @@ function Home() {
 
     const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
 
-    // Re-fetch quand la page change
     useEffect(() => {
         fetchJobs(currentPage, filters, activeFilters);
     }, [currentPage]);
 
-    // Reset page 1 et re-fetch quand les filtres de base changent
     useEffect(() => {
         setCurrentPage(1);
         fetchJobs(1, filters, activeFilters);
-    }, [filters]);
+    }, [filters, activeFilters]);
 
-    // Reset page 1 et re-fetch quand les filtres dynamiques changent
     useEffect(() => {
-        setCurrentPage(1);
-        fetchJobs(1, filters, activeFilters);
-    }, [activeFilters]);
+        fetchJobs(currentPage, filters, activeFilters);
+    }, [currentPage]);
+
+    const fetchAbortRef = useRef<AbortController | null>(null);
 
     const fetchJobs = async (
         page: number,
         filtersParam: Filters,
         dynamicFilters: ActiveFilter[]
     ) => {
+        if (fetchAbortRef.current) {
+            fetchAbortRef.current.abort();
+        }
+        const controller = new AbortController();
+        fetchAbortRef.current = controller;
+
         setLoading(true);
 
         try {
@@ -354,7 +346,6 @@ function Home() {
                 type: filtersParam.type,
             });
 
-            // Ajoute les filtres dynamiques à la query string
             dynamicFilters.forEach((f) => {
                 query.append(f.key, f.value);
             });
@@ -362,19 +353,24 @@ function Home() {
             const res = await fetch(
                 `${import.meta.env.VITE_BACKEND_URL}/jobs?${query.toString()}`,
                 {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
+                    headers: { Authorization: `Bearer ${token}` },
+                    signal: controller.signal,
                 }
             );
 
             const data = await res.json();
             const list: JobOffer[] = data.data ?? data;
 
-            setJobs(list);
+            const sorted = [...list].sort((a, b) => {
+                if (a.premium === b.premium) return 0;
+                return a.premium ? -1 : 1;
+            });
+
+            setJobs(sorted);
             setTotalPages(data.totalPages ?? 1);
-            setSelectedJob(list.length > 0 ? list[0] : null);
-        } catch (err) {
+            setSelectedJob(sorted.length > 0 ? sorted[0] : null);
+        } catch (err: unknown) {
+            if (err instanceof Error && err.name === "AbortError") return;
             console.error("Erreur fetch jobs:", err);
         } finally {
             setLoading(false);

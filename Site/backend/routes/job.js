@@ -1,6 +1,6 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
-const { auth, internalAuth } = require("../middleware/auth.js");
+const { auth, internalAuth, optionalAuth } = require("../middleware/auth.js");
 const { db } = require("../db.js");
 
 const router = express.Router();
@@ -13,7 +13,7 @@ const router = express.Router();
 /* ===============================================================
  *                       GET ALL Job Offer
  * =============================================================== */
-router.get("/", auth, async (req, res) => {
+router.get("/", optionalAuth, async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 4));
     const offset = (page - 1) * limit;
@@ -23,8 +23,7 @@ router.get("/", auth, async (req, res) => {
     const location = req.query.location?.trim() || null;
     const type     = req.query.type?.trim()     || null;
 
-    // ── Filtres dynamiques (FilterBar) ───────────────────────────
-    // Le frontend envoie les labels affichés (ex: "CDI"), on les mappe vers les valeurs BDD
+
     const CONTRACT_MAP = {
         "CDI":          "permanent",
         "CDD":          "fixedTerm",
@@ -37,7 +36,7 @@ router.get("/", auth, async (req, res) => {
         "Full remote":  "fulltime",
         "Hybride":      "partial",
         "Sur site":     "none",
-        // aussi accepter les valeurs brutes au cas où
+
         "full_remote":  "fulltime",
         "hybrid":       "partial",
         "on_site":      "none",
@@ -62,10 +61,10 @@ router.get("/", auth, async (req, res) => {
     const professionKeyword = req.query["profession.algoliaKeyword"]?.trim() || null;
 
     // ── Filtre Favoris ────────────────────────────────────────────
-    // "false" est ignoré : sans JOIN on retourne toutes les offres, c'est le comportement par défaut
+
     const favoritesOnly = req.query.Favoris === "true";
 
-    // ── Construction dynamique de la WHERE clause ─────────────────
+
     const conditions = [];
     const params = [];
 
@@ -79,13 +78,13 @@ router.get("/", auth, async (req, res) => {
         params.push(`%${location}%`);
     }
 
-    // type vient de la SearchBar legacy (déjà en valeur BDD)
+
     if (type) {
         conditions.push("jo.contractTypes = ?");
         params.push(type);
     }
 
-    // contractTypes vient de la FilterBar (mappé ci-dessus)
+
     if (contractTypes) {
         conditions.push("jo.contractTypes = ?");
         params.push(contractTypes);
@@ -136,12 +135,9 @@ router.get("/", auth, async (req, res) => {
         : "";
 
     try {
-        const userId = req.user.id;
+        const userId = req.user?.id ?? null;
 
-        // INNER JOIN sur fav_job_offer uniquement si Favoris=true
-        // On utilise db.escape() pour l'userId car ce param est hors du tableau `params`
-        // partagé avec les autres filtres — l'injecter via ? décalerait tous les indices.
-        const favJoin = favoritesOnly
+        const favJoin = (favoritesOnly && userId)
             ? `INNER JOIN fav_job_offer fav ON fav.job_offer_id = jo.id AND fav.USER_ID = ${db.escape(userId)}`
             : "";
 
@@ -165,7 +161,7 @@ router.get("/", auth, async (req, res) => {
              LEFT JOIN job_offer_details d ON d.details_id = jo.id
              ${favJoin}
              ${whereClause}
-             ORDER BY jo.publishDate DESC
+             ORDER BY jo.premium DESC, jo.publishDate DESC
              LIMIT ? OFFSET ?`,
             [...params, limit, offset]
         );

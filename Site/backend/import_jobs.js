@@ -6,12 +6,14 @@ const { cleanText, processField, processProfession } = require("./textUtils");
 
 const API_KEY = process.env.API_KEY;
 const BASE_URL = process.env.API_URL;
-const IMPORT_INTERVAL_MINUTES = parseInt(process.env.IMPORT_INTERVAL_MINUTES || "30");
 
-// Nombre d'offres traduites en parallèle — à ajuster selon les capacités de LibreTranslate
-const TRANSLATION_BATCH_SIZE = parseInt(process.env.TRANSLATION_BATCH_SIZE || "10");
+const IMPORT_INTERVAL_MINUTES = parseInt(
+  process.env.IMPORT_INTERVAL_MINUTES || "30",
+);
 
-// ─── Patterns considérés comme du contenu invalide ────────────────────────────
+const TRANSLATION_BATCH_SIZE = parseInt(
+  process.env.TRANSLATION_BATCH_SIZE || "10",
+);
 
 const NOISE_PATTERN = /^[\s\-_=/|\\.*#]{3,}$|^\/{2,}[-=_*]{2,}\/{0,2}$/;
 
@@ -42,18 +44,19 @@ function isBlankOrPlaceholder(value) {
 }
 
 function validateJob(job, cleanTitle, cleanDescription, companyName) {
-  if (isBlankOrPlaceholder(cleanTitle)) return { valid: false, reason: "titre manquant ou invalide" };
-  if (isBlankOrPlaceholder(cleanDescription)) return { valid: false, reason: "descriptionPreview manquante ou invalide" };
-  if (isBlankOrPlaceholder(companyName)) return { valid: false, reason: "companyName manquant ou invalide" };
+  if (isBlankOrPlaceholder(cleanTitle))
+    return { valid: false, reason: "titre manquant ou invalide" };
+  if (isBlankOrPlaceholder(cleanDescription))
+    return { valid: false, reason: "descriptionPreview manquante ou invalide" };
+  if (isBlankOrPlaceholder(companyName))
+    return { valid: false, reason: "companyName manquant ou invalide" };
   return { valid: true };
 }
-
-// ─── Helpers ───────────────────────────────────────────────────────────────────
 
 async function rowExists(connection, table, column, value) {
   const [[row]] = await connection.execute(
     `SELECT 1 FROM \`${table}\` WHERE \`${column}\` = ? LIMIT 1`,
-    [value]
+    [value],
   );
   return !!row;
 }
@@ -61,12 +64,10 @@ async function rowExists(connection, table, column, value) {
 async function getInternalId(connection, globalId) {
   const [[row]] = await connection.execute(
     "SELECT id FROM job_offer WHERE globalId = ?",
-    [globalId]
+    [globalId],
   );
   return row?.id ?? null;
 }
-
-// ─── Nettoyage des offres invalides déjà en base ──────────────────────────────
 
 async function purgeInvalidJobsFromDB(connection) {
   console.log("🧹 Début du nettoyage des offres invalides en base…");
@@ -77,10 +78,11 @@ async function purgeInvalidJobsFromDB(connection) {
     LEFT JOIN job_offer_smallCompany jsc ON jsc.smallCompany_id = jo.id
   `);
 
-  const toDelete = rows.filter((row) =>
-    isBlankOrPlaceholder(row.title) ||
-    isBlankOrPlaceholder(row.descriptionPreview) ||
-    isBlankOrPlaceholder(row.companyName)
+  const toDelete = rows.filter(
+    (row) =>
+      isBlankOrPlaceholder(row.title) ||
+      isBlankOrPlaceholder(row.descriptionPreview) ||
+      isBlankOrPlaceholder(row.companyName),
   );
 
   if (toDelete.length === 0) {
@@ -93,12 +95,29 @@ async function purgeInvalidJobsFromDB(connection) {
   let deleted = 0;
   for (const row of toDelete) {
     try {
-      await connection.execute("DELETE FROM job_offer_skillList    WHERE skillList_id    = ?", [row.id]);
-      await connection.execute("DELETE FROM job_offer_details      WHERE details_id      = ?", [row.id]);
-      await connection.execute("DELETE FROM job_offer_smallCompany WHERE smallCompany_id = ?", [row.id]);
-      await connection.execute("DELETE FROM job_offer_analytics    WHERE analytics_id    = ?", [row.id]);
-      await connection.execute("DELETE FROM job_offer              WHERE id               = ?", [row.id]);
-      console.log(`  🗑  Supprimé : [${row.globalId}] "${row.title || "(sans titre)"}"`);
+      await connection.execute(
+        "DELETE FROM job_offer_skillList    WHERE skillList_id    = ?",
+        [row.id],
+      );
+      await connection.execute(
+        "DELETE FROM job_offer_details      WHERE details_id      = ?",
+        [row.id],
+      );
+      await connection.execute(
+        "DELETE FROM job_offer_smallCompany WHERE smallCompany_id = ?",
+        [row.id],
+      );
+      await connection.execute(
+        "DELETE FROM job_offer_analytics    WHERE analytics_id    = ?",
+        [row.id],
+      );
+      await connection.execute(
+        "DELETE FROM job_offer              WHERE id               = ?",
+        [row.id],
+      );
+      console.log(
+        `  🗑  Supprimé : [${row.globalId}] "${row.title || "(sans titre)"}"`,
+      );
       deleted++;
     } catch (err) {
       console.error(`  ❌ Échec suppression id=${row.id} :`, err.message);
@@ -109,11 +128,14 @@ async function purgeInvalidJobsFromDB(connection) {
   return deleted;
 }
 
-// ─── Attente de la disponibilité de LibreTranslate ───────────────────────────
+const LIBRE_URL = (
+  process.env.LIBRETRANSLATE_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
-const LIBRE_URL = (process.env.LIBRETRANSLATE_URL || "http://localhost:5000").replace(/\/$/, "");
-
-async function waitForLibreTranslate(timeoutMs = 5 * 60 * 1000, intervalMs = 5000) {
+async function waitForLibreTranslate(
+  timeoutMs = 5 * 60 * 1000,
+  intervalMs = 5000,
+) {
   const deadline = Date.now() + timeoutMs;
   console.log("⏳ Attente de LibreTranslate…");
 
@@ -124,98 +146,99 @@ async function waitForLibreTranslate(timeoutMs = 5 * 60 * 1000, intervalMs = 500
         console.log("✅ LibreTranslate est prêt.");
         return true;
       }
-    } catch {
-      // pas encore disponible
-    }
+    } catch {}
     await sleep(intervalMs);
   }
 
-  console.warn("⚠️  LibreTranslate indisponible après timeout — traduction reportée au prochain cycle.");
+  console.warn(
+    "⚠️  LibreTranslate indisponible après timeout — traduction reportée au prochain cycle.",
+  );
   return false;
 }
-
-// ─── Phase 2 : Traduction des offres non encore traduites ─────────────────────
-//
-// Récupère par batch les offres où translated = false,
-// traduit title + descriptionPreview + profession,
-// puis marque translated = true.
-//
-// La locale vient de job_offer_details.locale (JOIN).
-// Si LibreTranslate est indisponible pour une offre, elle reste translated = false
-// et sera retraitée au prochain passage.
-//
-// Note : on n'utilise pas de paramètre ? pour LIMIT dans execute() —
-// mysql2 en mode prepared statements rejette les entiers JS pour LIMIT/OFFSET.
-// On les interpole directement (valeur interne, pas d'injection possible).
 
 async function translatePendingJobs(connection) {
   console.log("🌐 Début de la phase de traduction…");
 
-  // Attendre que LibreTranslate soit prêt (jusqu'à 5 min)
   const ltReady = await waitForLibreTranslate();
   if (!ltReady) return 0;
 
-  let totalTranslated = 0;
-  const batchSize = Math.max(1, Math.floor(TRANSLATION_BATCH_SIZE)); // entier garanti
+  const [[{ total }]] = await connection.execute(
+    "SELECT COUNT(*) AS total FROM job_offer WHERE translated = false",
+  );
+  const startTime = Date.now();
+  console.log("--- ${total} trad a faire ---");
+
+  let total_trad = 0;
+  const batchSize = Math.max(1, Math.floor(TRANSLATION_BATCH_SIZE));
 
   while (true) {
-    // LIMIT interpolé directement — valeur entière interne, sans risque d'injection
     const [rows] = await connection.execute(
       `SELECT jo.id, jo.title, jo.descriptionPreview, jo.profession, d.locale
        FROM job_offer jo
        LEFT JOIN job_offer_details d ON d.details_id = jo.id
        WHERE jo.translated = false
-       LIMIT ${batchSize}`
+       LIMIT ${batchSize}`,
     );
 
     if (rows.length === 0) break;
 
     console.log(`  📦 Batch traduction : ${rows.length} offre(s)`);
 
-    // Traitement en parallèle dans le batch
-    await Promise.all(rows.map(async (row) => {
-      try {
-        const locale = row.locale || null;
+    await Promise.all(
+      rows.map(async (row) => {
+        try {
+          const locale = row.locale || null;
 
-        const [translatedTitle, translatedDescription, translatedProfession] = await Promise.all([
-          processField(row.title, locale),
-          processField(row.descriptionPreview, locale),
-          processProfession(
-            row.profession
-              ? (typeof row.profession === "string" ? JSON.parse(row.profession) : row.profession)
-              : null,
-            locale
-          ),
-        ]);
+          const [translatedTitle, translatedDescription, translatedProfession] =
+            await Promise.all([
+              processField(row.title, locale),
+              processField(row.descriptionPreview, locale),
+              processProfession(
+                row.profession
+                  ? typeof row.profession === "string"
+                    ? JSON.parse(row.profession)
+                    : row.profession
+                  : null,
+                locale,
+              ),
+            ]);
 
-        await connection.execute(
-          `UPDATE job_offer
+          await connection.execute(
+            `UPDATE job_offer
            SET title = ?, descriptionPreview = ?, profession = ?, translated = true
            WHERE id = ?`,
-          [
-            translatedTitle,
-            translatedDescription,
-            JSON.stringify(translatedProfession || {}),
-            row.id,
-          ]
-        );
+            [
+              translatedTitle,
+              translatedDescription,
+              JSON.stringify(translatedProfession || {}),
+              row.id,
+            ],
+          );
 
-        totalTranslated++;
-      } catch (err) {
-        // On ne marque pas translated = true : sera retenté au prochain cycle
-        console.error(`  ❌ Échec traduction id=${row.id} :`, err.message);
-      }
-    }));
+          total_trad++;
+        } catch (err) {
+          console.error(`  ❌ Échec traduction id=${row.id} :`, err.message);
+        }
+      }),
+    );
 
-    // Petit délai pour ne pas saturer LibreTranslate entre les batchs
+    const eta =
+      total_trad > 0
+        ? Math.round(
+            (((Date.now() - startTime) / total_trad) * (total - total_trad)) /
+              1000,
+          )
+        : null;
+    console.log(
+      "  -§- [${total_trad}/${total}] ${Math.round((total_trad / total) * 100)}% — ETA: ${eta === null ? 'calcul' : eta >= 60 ? `~${Math.round(eta / 60)} min` : `~${eta}s`}",
+    );
+
     await sleep(200);
   }
 
-  console.log(`🌐 Traduction terminée — ${totalTranslated} offre(s) traduite(s).`);
-  return totalTranslated;
+  console.log(`🌐 Traduction terminée — ${total_trad} offre(s) traduite(s).`);
+  return total_trad;
 }
-
-// ─── Phase 1 : Import (nettoyage seul, pas de traduction) ─────────────────────
 
 async function importFromAPI() {
   let page = 0;
@@ -239,9 +262,6 @@ async function importFromAPI() {
 
     await purgeInvalidJobsFromDB(connection);
 
-    // ── Requêtes SQL ───────────────────────────────────────────────────────
-
-    // translated = false : sera mis à true par translatePendingJobs après l'import
     const sqlInsertJobOffer = `
       INSERT INTO job_offer (
         companyId, contractTypes, createdAt, creatorId, descriptionPreview,
@@ -254,9 +274,6 @@ async function importFromAPI() {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, false)
     `;
 
-    // On ne réinitialise PAS translated lors d'un UPDATE :
-    // si l'offre a déjà été traduite, on ne la remet pas en file d'attente
-    // sauf si le contenu textuel a réellement changé (lastUpdate différent).
     const sqlUpdateJobOffer = `
       UPDATE job_offer SET
         lastUpdate = ?, ranking = ?, status = ?, descriptionPreview = ?,
@@ -322,10 +339,11 @@ async function importFromAPI() {
       WHERE analytics_id = ?
     `;
 
-    // ── Boucle de pages ────────────────────────────────────────────────────
-
     while (true) {
-      const params = new URLSearchParams({ page: page.toString(), size: "100" });
+      const params = new URLSearchParams({
+        page: page.toString(),
+        size: "100",
+      });
 
       const response = await fetch(`${BASE_URL}?${params}`, {
         headers: { "X-API-Key": API_KEY, Accept: "application/json" },
@@ -349,46 +367,71 @@ async function importFromAPI() {
 
       for (const job of jobs) {
         try {
-          const geoloc = Array.isArray(job._geoloc) ? job._geoloc[0] : job._geoloc;
+          const geoloc = Array.isArray(job._geoloc)
+            ? job._geoloc[0]
+            : job._geoloc;
           const latitude = geoloc?.lat ?? null;
           const longitude = geoloc?.lng ?? null;
           const globalId = job.id || job.objectID;
 
-          // ── Phase 1 : nettoyage uniquement (synchrone, pas de réseau) ──
           const cleanTitle = cleanText(job.title);
           const cleanDescription = cleanText(job.descriptionPreview);
-          // profession : nettoyage des champs texte seulement
+
           const cleanProfession = job.profession
             ? {
-              ...job.profession,
-              name: cleanText(job.profession.name),
-              categoryName: cleanText(job.profession.categoryName),
-            }
+                ...job.profession,
+                name: cleanText(job.profession.name),
+                categoryName: cleanText(job.profession.categoryName),
+              }
             : null;
 
           const companyName = job.smallCompany?.companyName || null;
 
-          // ── Validation ─────────────────────────────────────────────────
-          const { valid, reason } = validateJob(job, cleanTitle, cleanDescription, companyName);
+          const { valid, reason } = validateJob(
+            job,
+            cleanTitle,
+            cleanDescription,
+            companyName,
+          );
           if (!valid) {
             console.warn(`⏭  Offre ignorée [${globalId}] — ${reason}`);
             totalInvalid++;
 
             const existingId = await getInternalId(connection, globalId);
             if (existingId) {
-              await connection.execute("DELETE FROM job_offer_skillList    WHERE skillList_id    = ?", [existingId]);
-              await connection.execute("DELETE FROM job_offer_details      WHERE details_id      = ?", [existingId]);
-              await connection.execute("DELETE FROM job_offer_smallCompany WHERE smallCompany_id = ?", [existingId]);
-              await connection.execute("DELETE FROM job_offer_analytics    WHERE analytics_id    = ?", [existingId]);
-              await connection.execute("DELETE FROM job_offer              WHERE id               = ?", [existingId]);
-              console.warn(`  🗑  Offre [${globalId}] retirée de la base (données devenues invalides)`);
+              await connection.execute(
+                "DELETE FROM job_offer_skillList    WHERE skillList_id    = ?",
+                [existingId],
+              );
+              await connection.execute(
+                "DELETE FROM job_offer_details      WHERE details_id      = ?",
+                [existingId],
+              );
+              await connection.execute(
+                "DELETE FROM job_offer_smallCompany WHERE smallCompany_id = ?",
+                [existingId],
+              );
+              await connection.execute(
+                "DELETE FROM job_offer_analytics    WHERE analytics_id    = ?",
+                [existingId],
+              );
+              await connection.execute(
+                "DELETE FROM job_offer              WHERE id               = ?",
+                [existingId],
+              );
+              console.warn(
+                `  🗑  Offre [${globalId}] retirée de la base (données devenues invalides)`,
+              );
             }
             continue;
           }
 
-          // ── 1. job_offer ───────────────────────────────────────────────
-
-          const offerExists = await rowExists(connection, "job_offer", "globalId", globalId);
+          const offerExists = await rowExists(
+            connection,
+            "job_offer",
+            "globalId",
+            globalId,
+          );
           let insertId;
 
           if (offerExists) {
@@ -405,7 +448,7 @@ async function importFromAPI() {
               longitude,
               cleanTitle,
               JSON.stringify(cleanProfession || {}),
-              // deuxième occurrence de lastUpdate pour la comparaison CASE WHEN
+
               newLastUpdate,
               globalId,
             ]);
@@ -446,13 +489,16 @@ async function importFromAPI() {
             continue;
           }
 
-          // ── 2. job_offer_details ───────────────────────────────────────
-
           if (job.details) {
             const d = job.details;
             const places = d.places ? Object.values(d.places)[0] : null;
 
-            const detailsExists = await rowExists(connection, "job_offer_details", "details_id", insertId);
+            const detailsExists = await rowExists(
+              connection,
+              "job_offer_details",
+              "details_id",
+              insertId,
+            );
 
             if (detailsExists) {
               await connection.execute(sqlUpdateDetails, [
@@ -486,8 +532,6 @@ async function importFromAPI() {
             }
           }
 
-          // ── 3. job_offer_skillList ─────────────────────────────────────
-
           if (Array.isArray(job.skillsList) && job.skillsList.length > 0) {
             await connection.execute(sqlDeleteSkills, [insertId]);
             for (const skill of job.skillsList) {
@@ -499,11 +543,14 @@ async function importFromAPI() {
             }
           }
 
-          // ── 4. job_offer_smallCompany ──────────────────────────────────
-
           if (job.smallCompany) {
             const sc = job.smallCompany;
-            const scExists = await rowExists(connection, "job_offer_smallCompany", "smallCompany_id", insertId);
+            const scExists = await rowExists(
+              connection,
+              "job_offer_smallCompany",
+              "smallCompany_id",
+              insertId,
+            );
 
             if (scExists) {
               await connection.execute(sqlUpdateSmallCompany, [
@@ -530,11 +577,14 @@ async function importFromAPI() {
             }
           }
 
-          // ── 5. job_offer_analytics ─────────────────────────────────────
-
           if (job.analytics) {
             const a = job.analytics;
-            const analyticsExists = await rowExists(connection, "job_offer_analytics", "analytics_id", insertId);
+            const analyticsExists = await rowExists(
+              connection,
+              "job_offer_analytics",
+              "analytics_id",
+              insertId,
+            );
 
             if (analyticsExists) {
               await connection.execute(sqlUpdateAnalytics, [
@@ -562,9 +612,11 @@ async function importFromAPI() {
               ]);
             }
           }
-
         } catch (err) {
-          console.error(`❌ Erreur insert/update (${job.title || "unknown"}) :`, err.message);
+          console.error(
+            `❌ Erreur insert/update (${job.title || "unknown"}) :`,
+            err.message,
+          );
         }
       }
 
@@ -573,15 +625,10 @@ async function importFromAPI() {
     }
 
     console.log(
-      `🎉 IMPORT TERMINÉ — insérés: ${totalInserted} | mis à jour: ${totalUpdated} | ignorés: ${totalSkipped} | invalides filtrés: ${totalInvalid}`
+      `🎉 IMPORT TERMINÉ — insérés: ${totalInserted} | mis à jour: ${totalUpdated} | ignorés: ${totalSkipped} | invalides filtrés: ${totalInvalid}`,
     );
 
-    // ── Phase 2 : traduction de toutes les offres en attente ──────────────
-    // Se lance juste après l'import, dans la même connexion.
-    // Si LibreTranslate est down, les offres restent translated=false
-    // et seront traitées au prochain cycle.
     await translatePendingJobs(connection);
-
   } catch (err) {
     console.error("💥 ERREUR FATALE :", err.message);
   } finally {
@@ -589,14 +636,11 @@ async function importFromAPI() {
   }
 }
 
-// ─── Planificateur ─────────────────────────────────────────────────────────────
-
 function msUntilMidnight() {
   const now = new Date();
   const next = new Date(now);
   next.setHours(14, 45, 0, 0);
 
-  // Si l'heure cible est déjà passée aujourd'hui → viser demain
   if (next.getTime() <= now.getTime()) {
     next.setDate(next.getDate() + 1);
   }
@@ -607,7 +651,6 @@ function msUntilMidnight() {
 async function runScheduler() {
   console.log("⏰ Scheduler démarré — exécution chaque nuit à minuit");
 
-  // Lancement immédiat au démarrage
   console.log(`\n${"─".repeat(60)}`);
   console.log(`🕐 Lancement initial : ${new Date().toISOString()}`);
   await importFromAPI();
@@ -625,8 +668,6 @@ async function runScheduler() {
   }
 }
 
-// ─── Entrée ────────────────────────────────────────────────────────────────────
-
 if (require.main === module) {
   runScheduler().catch((err) => {
     console.error("💥 Scheduler crash :", err.message);
@@ -634,4 +675,9 @@ if (require.main === module) {
   });
 }
 
-module.exports = { importFromAPI, runScheduler, purgeInvalidJobsFromDB, isBlankOrPlaceholder };
+module.exports = {
+  importFromAPI,
+  runScheduler,
+  purgeInvalidJobsFromDB,
+  isBlankOrPlaceholder,
+};
