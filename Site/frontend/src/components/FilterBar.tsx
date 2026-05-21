@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { FilterChip } from "./FilterChip";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 export type ActiveFilter = { key: string; label: string; value: string };
 
@@ -17,7 +16,6 @@ type Props = {
   facets: Facets;
 };
 
-// ─── Config des filtres ───────────────────────────────────────────────────────
 
 const FILTER_OPTIONS = [
   {
@@ -72,7 +70,6 @@ const FILTER_OPTIONS = [
   },
 ];
 
-// ─── AutocompleteInput ────────────────────────────────────────────────────────
 
 function highlightMatch(text: string, query: string) {
   const idx = text.toLowerCase().indexOf(query.toLowerCase());
@@ -121,7 +118,7 @@ function AutocompleteInput({
           {suggestions.map((s) => (
             <button
               key={s}
-              onMouseDown={(e) => e.preventDefault()} // garde le focus sur l'input
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => { onSelect(s); setOpen(false); }}
               className="w-full text-left px-3 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white transition-colors"
             >
@@ -138,7 +135,6 @@ function AutocompleteInput({
   );
 }
 
-// ─── FilterBar ────────────────────────────────────────────────────────────────
 
 export function FilterBar({ onChange, facets }: Props) {
   const [active, setActive] = useState<ActiveFilter[]>([]);
@@ -150,7 +146,6 @@ export function FilterBar({ onChange, facets }: Props) {
   const allFilters = FILTER_OPTIONS.flatMap((g) => g.filters);
   const selectedFilter = allFilters.find((f) => f.key === selectedKey);
 
-  // Ferme le menu si clic extérieur
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) {
@@ -232,7 +227,7 @@ export function FilterBar({ onChange, facets }: Props) {
             </button>
           ))
         ) : selectedFilter.type === "autocomplete" ? (
-          /* AUTOCOMPLETE */
+
           <div className="p-3">
             <AutocompleteInput
               options={getFacetOptions("facetKey" in selectedFilter ? selectedFilter.facetKey : undefined)}
@@ -242,7 +237,7 @@ export function FilterBar({ onChange, facets }: Props) {
             />
           </div>
         ) : (
-          /* NUMBER */
+
           <div className="p-3 flex flex-col gap-2">
             <input
               autoFocus

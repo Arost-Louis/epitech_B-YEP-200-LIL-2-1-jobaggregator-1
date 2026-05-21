@@ -3,12 +3,10 @@ const readline = require("node:readline");
 const mysql    = require("mysql2/promise");
 const { filterJobs, buildSystemPrompt } = require("./filter");
 
-// ── Config ───────────────────────────────────────────────────
 const BASE_URL = process.env.LLM_BASE_URL || "http://host.docker.internal:1234/v1";
 const MODEL    = process.env.LLM_MODEL    || "gemma-4-e4b";
 const TOP_K    = parseInt(process.env.TOP_K || "5", 10);
 
-// ── Connexion MySQL ──────────────────────────────────────────
 async function getConnection() {
   return mysql.createConnection({
     host:      process.env.MYSQL_HOST,
@@ -19,14 +17,12 @@ async function getConnection() {
   });
 }
 
-// ── Helper JSON sécurisé ─────────────────────────────────────
 function safeJson(val, fallback) {
   if (val === null || val === undefined) return fallback;
   if (typeof val === "object") return val;
   try { return JSON.parse(val); } catch { return fallback; }
 }
 
-// ── Chargement des jobs depuis la DB ─────────────────────────
 async function loadJobsFromDB(connection) {
   const [rows] = await connection.execute(`
     SELECT
@@ -160,7 +156,6 @@ async function loadJobsFromDB(connection) {
   }));
 }
 
-// ── Main ─────────────────────────────────────────────────────
 (async () => {
   const connection = await getConnection();
 
@@ -179,7 +174,7 @@ async function loadJobsFromDB(connection) {
 
     rl.question("\n🔍 Pose ta question à l'IA : ", async (userPrompt) => {
       try {
-        // ── Étape 1 : Pipeline de filtrage ────────────────────
+
         const t0 = Date.now();
         const { jobs, intents, keywords, fields } = filterJobs(allJobs, userPrompt, {
           limit:        TOP_K,
@@ -195,10 +190,8 @@ async function loadJobsFromDB(connection) {
           return;
         }
 
-        // ── Étape 2 : Construction du prompt ──────────────────
         const systemPrompt = buildSystemPrompt(jobs, intents, keywords, fields);
 
-        // ── Étape 3 : Appel LLM ───────────────────────────────
         console.log("\n🤖 Envoi au LLM...");
         const response = await fetch(`${BASE_URL}/chat/completions`, {
           method: "POST",

@@ -16,7 +16,7 @@ export interface JobOffer {
     salaryMin?: number;
     salaryRecurrence?: string;
     salaryMaxParYear?: number;
-    premium?: boolean; // ← ajout
+    premium?: boolean;
 }
 
 interface OfferProps {

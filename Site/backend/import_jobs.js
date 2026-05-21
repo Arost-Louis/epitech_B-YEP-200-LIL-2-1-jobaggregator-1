@@ -8,10 +8,8 @@ const API_KEY = process.env.API_KEY;
 const BASE_URL = process.env.API_URL;
 const IMPORT_INTERVAL_MINUTES = parseInt(process.env.IMPORT_INTERVAL_MINUTES || "30");
 
-// Nombre d'offres traduites en parallèle — à ajuster selon les capacités de LibreTranslate
 const TRANSLATION_BATCH_SIZE = parseInt(process.env.TRANSLATION_BATCH_SIZE || "10");
 
-// ─── Patterns considérés comme du contenu invalide ────────────────────────────
 
 const NOISE_PATTERN = /^[\s\-_=/|\\.*#]{3,}$|^\/{2,}[-=_*]{2,}\/{0,2}$/;
 
@@ -48,7 +46,6 @@ function validateJob(job, cleanTitle, cleanDescription, companyName) {
   return { valid: true };
 }
 
-// ─── Helpers ───────────────────────────────────────────────────────────────────
 
 async function rowExists(connection, table, column, value) {
   const [[row]] = await connection.execute(
@@ -66,7 +63,6 @@ async function getInternalId(connection, globalId) {
   return row?.id ?? null;
 }
 
-// ─── Nettoyage des offres invalides déjà en base ──────────────────────────────
 
 async function purgeInvalidJobsFromDB(connection) {
   console.log("🧹 Début du nettoyage des offres invalides en base…");
@@ -109,7 +105,6 @@ async function purgeInvalidJobsFromDB(connection) {
   return deleted;
 }
 
-// ─── Attente de la disponibilité de LibreTranslate ───────────────────────────
 
 const LIBRE_URL = (process.env.LIBRETRANSLATE_URL || "http://localhost:5000").replace(/\/$/, "");
 
@@ -125,7 +120,6 @@ async function waitForLibreTranslate(timeoutMs = 5 * 60 * 1000, intervalMs = 500
         return true;
       }
     } catch {
-      // pas encore disponible
     }
     await sleep(intervalMs);
   }
@@ -134,32 +128,19 @@ async function waitForLibreTranslate(timeoutMs = 5 * 60 * 1000, intervalMs = 500
   return false;
 }
 
-// ─── Phase 2 : Traduction des offres non encore traduites ─────────────────────
-//
-// Récupère par batch les offres où translated = false,
-// traduit title + descriptionPreview + profession,
-// puis marque translated = true.
-//
-// La locale vient de job_offer_details.locale (JOIN).
-// Si LibreTranslate est indisponible pour une offre, elle reste translated = false
-// et sera retraitée au prochain passage.
-//
-// Note : on n'utilise pas de paramètre ? pour LIMIT dans execute() —
-// mysql2 en mode prepared statements rejette les entiers JS pour LIMIT/OFFSET.
-// On les interpole directement (valeur interne, pas d'injection possible).
 
 async function translatePendingJobs(connection) {
   console.log("🌐 Début de la phase de traduction…");
 
-  // Attendre que LibreTranslate soit prêt (jusqu'à 5 min)
+
   const ltReady = await waitForLibreTranslate();
   if (!ltReady) return 0;
 
   let totalTranslated = 0;
-  const batchSize = Math.max(1, Math.floor(TRANSLATION_BATCH_SIZE)); // entier garanti
+  const batchSize = Math.max(1, Math.floor(TRANSLATION_BATCH_SIZE));
 
   while (true) {
-    // LIMIT interpolé directement — valeur entière interne, sans risque d'injection
+
     const [rows] = await connection.execute(
       `SELECT jo.id, jo.title, jo.descriptionPreview, jo.profession, d.locale
        FROM job_offer jo
@@ -172,7 +153,6 @@ async function translatePendingJobs(connection) {
 
     console.log(`  📦 Batch traduction : ${rows.length} offre(s)`);
 
-    // Traitement en parallèle dans le batch
     await Promise.all(rows.map(async (row) => {
       try {
         const locale = row.locale || null;
@@ -202,12 +182,12 @@ async function translatePendingJobs(connection) {
 
         totalTranslated++;
       } catch (err) {
-        // On ne marque pas translated = true : sera retenté au prochain cycle
+
         console.error(`  ❌ Échec traduction id=${row.id} :`, err.message);
       }
     }));
 
-    // Petit délai pour ne pas saturer LibreTranslate entre les batchs
+
     await sleep(200);
   }
 
@@ -215,7 +195,7 @@ async function translatePendingJobs(connection) {
   return totalTranslated;
 }
 
-// ─── Phase 1 : Import (nettoyage seul, pas de traduction) ─────────────────────
+
 
 async function importFromAPI() {
   let page = 0;
@@ -239,9 +219,7 @@ async function importFromAPI() {
 
     await purgeInvalidJobsFromDB(connection);
 
-    // ── Requêtes SQL ───────────────────────────────────────────────────────
 
-    // translated = false : sera mis à true par translatePendingJobs après l'import
     const sqlInsertJobOffer = `
       INSERT INTO job_offer (
         companyId, contractTypes, createdAt, creatorId, descriptionPreview,
@@ -254,9 +232,7 @@ async function importFromAPI() {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, false)
     `;
 
-    // On ne réinitialise PAS translated lors d'un UPDATE :
-    // si l'offre a déjà été traduite, on ne la remet pas en file d'attente
-    // sauf si le contenu textuel a réellement changé (lastUpdate différent).
+
     const sqlUpdateJobOffer = `
       UPDATE job_offer SET
         lastUpdate = ?, ranking = ?, status = ?, descriptionPreview = ?,
@@ -322,7 +298,7 @@ async function importFromAPI() {
       WHERE analytics_id = ?
     `;
 
-    // ── Boucle de pages ────────────────────────────────────────────────────
+
 
     while (true) {
       const params = new URLSearchParams({ page: page.toString(), size: "100" });
@@ -354,10 +330,10 @@ async function importFromAPI() {
           const longitude = geoloc?.lng ?? null;
           const globalId = job.id || job.objectID;
 
-          // ── Phase 1 : nettoyage uniquement (synchrone, pas de réseau) ──
+
           const cleanTitle = cleanText(job.title);
           const cleanDescription = cleanText(job.descriptionPreview);
-          // profession : nettoyage des champs texte seulement
+
           const cleanProfession = job.profession
             ? {
               ...job.profession,
@@ -368,7 +344,7 @@ async function importFromAPI() {
 
           const companyName = job.smallCompany?.companyName || null;
 
-          // ── Validation ─────────────────────────────────────────────────
+
           const { valid, reason } = validateJob(job, cleanTitle, cleanDescription, companyName);
           if (!valid) {
             console.warn(`⏭  Offre ignorée [${globalId}] — ${reason}`);
@@ -386,7 +362,7 @@ async function importFromAPI() {
             continue;
           }
 
-          // ── 1. job_offer ───────────────────────────────────────────────
+
 
           const offerExists = await rowExists(connection, "job_offer", "globalId", globalId);
           let insertId;
@@ -405,7 +381,7 @@ async function importFromAPI() {
               longitude,
               cleanTitle,
               JSON.stringify(cleanProfession || {}),
-              // deuxième occurrence de lastUpdate pour la comparaison CASE WHEN
+
               newLastUpdate,
               globalId,
             ]);
@@ -446,8 +422,6 @@ async function importFromAPI() {
             continue;
           }
 
-          // ── 2. job_offer_details ───────────────────────────────────────
-
           if (job.details) {
             const d = job.details;
             const places = d.places ? Object.values(d.places)[0] : null;
@@ -486,7 +460,7 @@ async function importFromAPI() {
             }
           }
 
-          // ── 3. job_offer_skillList ─────────────────────────────────────
+
 
           if (Array.isArray(job.skillsList) && job.skillsList.length > 0) {
             await connection.execute(sqlDeleteSkills, [insertId]);
@@ -499,7 +473,7 @@ async function importFromAPI() {
             }
           }
 
-          // ── 4. job_offer_smallCompany ──────────────────────────────────
+
 
           if (job.smallCompany) {
             const sc = job.smallCompany;
@@ -530,7 +504,7 @@ async function importFromAPI() {
             }
           }
 
-          // ── 5. job_offer_analytics ─────────────────────────────────────
+
 
           if (job.analytics) {
             const a = job.analytics;
@@ -576,10 +550,6 @@ async function importFromAPI() {
       `🎉 IMPORT TERMINÉ — insérés: ${totalInserted} | mis à jour: ${totalUpdated} | ignorés: ${totalSkipped} | invalides filtrés: ${totalInvalid}`
     );
 
-    // ── Phase 2 : traduction de toutes les offres en attente ──────────────
-    // Se lance juste après l'import, dans la même connexion.
-    // Si LibreTranslate est down, les offres restent translated=false
-    // et seront traitées au prochain cycle.
     await translatePendingJobs(connection);
 
   } catch (err) {
@@ -589,14 +559,14 @@ async function importFromAPI() {
   }
 }
 
-// ─── Planificateur ─────────────────────────────────────────────────────────────
+
 
 function msUntilMidnight() {
   const now = new Date();
   const next = new Date(now);
   next.setHours(14, 45, 0, 0);
 
-  // Si l'heure cible est déjà passée aujourd'hui → viser demain
+
   if (next.getTime() <= now.getTime()) {
     next.setDate(next.getDate() + 1);
   }
@@ -607,7 +577,7 @@ function msUntilMidnight() {
 async function runScheduler() {
   console.log("⏰ Scheduler démarré — exécution chaque nuit à minuit");
 
-  // Lancement immédiat au démarrage
+
   console.log(`\n${"─".repeat(60)}`);
   console.log(`🕐 Lancement initial : ${new Date().toISOString()}`);
   await importFromAPI();
@@ -625,7 +595,7 @@ async function runScheduler() {
   }
 }
 
-// ─── Entrée ────────────────────────────────────────────────────────────────────
+
 
 if (require.main === module) {
   runScheduler().catch((err) => {

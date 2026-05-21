@@ -144,35 +144,29 @@ function jobPassesFilter(job, keywords, intents) {
         .join(" ")
         .toLowerCase();
 
-    // Filtre par type de contrat
     if (intents.permanent && !job.contractTypes?.includes("permanent")) return false;
     if (intents.freelance && !job.contractTypes?.includes("freelance")) return false;
     if (intents.internship && !job.contractTypes?.includes("internship")) return false;
 
-    // Filtre remote / onsite
     const remoteFreq = job.details?.remotePolicy?.frequency;
     if (intents.remote && remoteFreq === "no") return false;
     if (intents.onsite && remoteFreq === "full") return false;
 
-    // Filtre expérience
     const exp = Number(job.details?.requiredExperience) || 0;
     if (intents.junior && exp > 2) return false;
     if (intents.senior && exp < 3) return false;
 
-    // Filtre par mots-clés techniques uniquement (pas les mots génériques)
     if (keywords.length > 0) {
         const hasMatch = keywords.some((kw) => corpus.includes(kw));
         if (!hasMatch) return false;
     }
 
-    // Si l'utilisateur cherche un salaire, on garde uniquement les offres avec salaire renseigné
     if (intents.salary) {
         const salMax = job.details?.salary?.max ?? 0;
         const salMin = job.details?.salary?.min ?? 0;
         if (!salMax && !salMin) return false;
     }
 
-    // Uniquement les offres publiées
     if (job.status && job.status !== "JOB_PUBLISHED") return false;
 
     return true;

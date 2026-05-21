@@ -1,5 +1,5 @@
-const nodemailer = require("nodemailer");// verification par mail
-const crypto = require("crypto");// verification par mail
+const nodemailer = require("nodemailer");
+const crypto = require("crypto");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -73,7 +73,7 @@ router.post("/register", async (req, res) => {
         const hashed = await bcrypt.hash(password, parseInt(process.env.COUNT));
 
         const verifyToken = crypto.randomBytes(parseInt(process.env.RANDOM)).toString("hex");
-        const verifyExpires = new Date(Date.now() + 60 * 60 * 1000); // 1h
+        const verifyExpires = new Date(Date.now() + 60 * 60 * 1000);
 
         const [result] = await db.query(
             `INSERT INTO user
@@ -85,8 +85,6 @@ router.post("/register", async (req, res) => {
 
 
 
-// Permet de mettre le role user par défaut.
-// On pourra modifié cela par la suite avec des demandes pour vérification.
         await db.query(
             "INSERT INTO role (user_id) VALUES (?)",
             [result.insertId]
@@ -95,7 +93,7 @@ router.post("/register", async (req, res) => {
 
         const verifyLink = `${process.env.BACKEND_URL}/verify-email?token=${verifyToken}`;
 
-        const prenom = usage_name || real_name; // Renvoie le prénom de la personne pour la vérification par mail
+        const prenom = usage_name || real_name;
 
         await transporter.sendMail({
             from: `"EpiJob" <${process.env.SMTP_FROM}>`,
@@ -235,7 +233,7 @@ router.post("/forgot-password", async (req, res) => {
 
         const user = users[0];
         const resetToken = crypto.randomBytes(parseInt(process.env.RANDOM)).toString("hex");
-        const resetExpires = new Date(Date.now() + 30 * 60 * 1000); // 30 min en ms
+        const resetExpires = new Date(Date.now() + 30 * 60 * 1000);
 
         await db.query(
             "UPDATE user SET reset_token = ?, reset_expires = ? WHERE id = ?",
