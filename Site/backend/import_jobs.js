@@ -230,7 +230,7 @@ async function translatePendingJobs(connection) {
           )
         : null;
     console.log(
-      "  -§- [${total_trad}/${total}] ${Math.round((total_trad / total) * 100)}% — ETA: ${eta === null ? "calcul" : eta >= 60 ? `~${Math.round(eta / 60)} min` : `~${eta}s`}",
+      "  -§- [${total_trad}/${total}] ${Math.round((total_trad / total) * 100)}% — ETA: ${eta === null ? 'calcul' : eta >= 60 ? `~${Math.round(eta / 60)} min` : `~${eta}s`}",
     );
 
     await sleep(200);
