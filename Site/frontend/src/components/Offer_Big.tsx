@@ -100,7 +100,7 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                     <div className="flex items-center gap-2 flex-wrap">
                         <div className="text-xl font-bold text-white">{job.title}</div>
                         {/* BADGE PREMIUM */}
-                        {job.premium && (
+                        {!!job.premium && (
                             <span className="flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">
                                 ★ Premium
                             </span>

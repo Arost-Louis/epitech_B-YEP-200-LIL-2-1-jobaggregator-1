@@ -180,19 +180,19 @@ router.post("/login", async (req, res) => {
         const [users] = await db.query("SELECT * FROM user WHERE email = ?", [email]);
 
         if (users.length === 0)
-            return res.status(404).json({ error: "User not found" });
+            return res.status(404).json({ error: "Identifiants incorrects" });
 
         const user = users[0];
 
         if (!user.email_verified) {
             return res.status(403).json({
-                error: "Tu dois vérifier ton email avant de te connecter, penses à regarder tes spams =)"
+                error: "Tu dois vérifier ton email avant de te connecter, penses à regarder tes spams."
             });
         }
 
         const valid = await bcrypt.compare(password, user.password);
         if (!valid)
-            return res.status(400).json({ error: "Invalid password" });
+            return res.status(400).json({ error: "Identifiants incorrects" });
 
         if (!process.env.JWT_SECRET)
             return res.status(500).json({ error: "JWT_SECRET manquant" });
