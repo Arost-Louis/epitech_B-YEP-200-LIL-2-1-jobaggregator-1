@@ -78,7 +78,7 @@ Utilise les informations suivantes pour répondre a la requête:
     }).encode("utf-8")
 
     req = urllib.request.Request(
-        url=f"{BASE_URL}/v1/chat/completions",
+        url=f"{BASE_URL}/chat/completions",
         data=payload,
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {API_KEY}"},
         method="POST",
