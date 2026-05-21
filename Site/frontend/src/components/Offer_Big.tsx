@@ -25,6 +25,7 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
     const [isFavorite, setIsFavorite] = useState(false);
     const [favLoading, setFavLoading] = useState(false);
     const [favMessage, setFavMessage] = useState<string | null>(null);
+    const [showLoginPopup, setShowLoginPopup] = useState(false);
 
     useEffect(() => {
         if (!job) return;
@@ -45,7 +46,7 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
         if (!job) return;
         const token = sessionStorage.getItem("token");
         if (!token) {
-            setFavMessage("Connectez-vous pour ajouter aux favoris");
+            setShowLoginPopup(true);
             return;
         }
 
@@ -94,6 +95,46 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
     })();
 
     return (
+        <>
+        {showLoginPopup && (
+            <div
+                className="fixed inset-0 bg-black/60 flex items-center justify-center z-50"
+                onClick={() => setShowLoginPopup(false)}
+            >
+                <div
+                    className="bg-[#1a1a1a] border border-white/10 rounded-2xl p-8 max-w-sm w-full mx-4 flex flex-col gap-4"
+                    onClick={e => e.stopPropagation()}
+                >
+                    <div className="flex items-start justify-between gap-4">
+                        <h2 className="text-white text-lg font-semibold">Connexion requise</h2>
+                        <button
+                            onClick={() => setShowLoginPopup(false)}
+                            className="text-white/40 hover:text-white text-xl leading-none transition-colors"
+                            aria-label="Fermer"
+                        >
+                            ×
+                        </button>
+                    </div>
+                    <p className="text-gray-400 text-sm">
+                        Vous devez être connecté pour ajouter une offre à vos favoris.
+                    </p>
+                    <div className="flex gap-3 mt-2">
+                        <a
+                            href="/login"
+                            className="flex-1 bg-[#123739] text-white text-sm font-medium py-2 rounded-lg text-center hover:bg-[#1a5558] transition-colors"
+                        >
+                            Se connecter
+                        </a>
+                        <button
+                            onClick={() => setShowLoginPopup(false)}
+                            className="flex-1 bg-white/10 text-white text-sm font-medium py-2 rounded-lg hover:bg-white/15 transition-colors"
+                        >
+                            Fermer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )}
         <div className={`flex flex-col bg-[#2a2a2a] w-full rounded-[10px] ${standalone ? "" : "min-h-screen sticky top-4"}`}>
             <div className="flex flex-col bg-[#111111] w-full rounded-tl-[10px] rounded-tr-[10px] gap-3 p-5">
                 <div>
@@ -171,6 +212,7 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                 )}
             </div>
         </div>
+        </>
     );
 }
 
