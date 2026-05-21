@@ -14,7 +14,7 @@ RUN pip install --no-cache-dir \
 
 COPY server_resum.py .
 COPY data.py .
-
+COPY refresh.py .
 EXPOSE 5005
 
 CMD ["python", "server_resum.py"]
