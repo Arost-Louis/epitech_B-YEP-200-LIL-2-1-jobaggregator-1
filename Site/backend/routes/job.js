@@ -165,7 +165,7 @@ router.get("/", auth, async (req, res) => {
              LEFT JOIN job_offer_details d ON d.details_id = jo.id
              ${favJoin}
              ${whereClause}
-             ORDER BY jo.publishDate DESC
+             ORDER BY jo.premium DESC, jo.publishDate DESC
              LIMIT ? OFFSET ?`,
             [...params, limit, offset]
         );
