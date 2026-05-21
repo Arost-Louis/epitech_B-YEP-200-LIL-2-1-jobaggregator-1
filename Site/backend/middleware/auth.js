@@ -61,4 +61,20 @@ function internalAuth(req, res, next) {
     next();
 }
 
-module.exports = { auth, adminAuth, internalAuth };
+async function optionalAuth(req, res, next) {
+    const token = req.headers.authorization?.split(" ")[1];
+    if (!token) return next();
+
+    try {
+        const verified = jwt.verify(token, process.env.JWT_SECRET);
+        const [rows] = await db.query(
+            "SELECT id FROM token_blacklist WHERE token = ? AND expires_at > NOW()",
+            [token]
+        );
+        if (rows.length === 0) req.user = verified;
+    } catch (_) {}
+
+    next();
+}
+
+module.exports = { auth, adminAuth, internalAuth, optionalAuth };
