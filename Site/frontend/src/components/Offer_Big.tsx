@@ -38,7 +38,7 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
             .then((favorites: { id: number | string }[]) => {
                 setIsFavorite(favorites.some(f => String(f.id) === String(job.id)));
             })
-            .catch(() => {});
+            .catch(() => { });
     }, [job?.id]);
 
     const toggleFavorite = async () => {
@@ -97,16 +97,23 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
         <div className={`flex flex-col bg-[#2a2a2a] w-full rounded-[10px] ${standalone ? "" : "min-h-screen sticky top-4"}`}>
             <div className="flex flex-col bg-[#111111] w-full rounded-tl-[10px] rounded-tr-[10px] gap-3 p-5">
                 <div>
-                    <div className="text-xl font-bold text-white">{job.title}</div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <div className="text-xl font-bold text-white">{job.title}</div>
+                        {/* BADGE PREMIUM */}
+                        {job.premium && (
+                            <span className="flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">
+                                ★ Premium
+                            </span>
+                        )}
+                    </div>
                     <div className="text-gray-400 mt-1">{companyDisplay}</div>
                 </div>
                 <div className="flex flex-col gap-1">
                     <button
-                        className={`inline-block w-fit rounded-[10px] px-5 py-2 transition-colors text-sm font-medium disabled:opacity-50 ${
-                            isFavorite
+                        className={`inline-block w-fit rounded-[10px] px-5 py-2 transition-colors text-sm font-medium disabled:opacity-50 ${isFavorite
                                 ? "bg-[#3a1212] text-white hover:bg-[#5a1a1a]"
                                 : "bg-[#123739] text-white hover:bg-[#1a5558]"
-                        }`}
+                            }`}
                         onClick={toggleFavorite}
                         disabled={favLoading}
                     >

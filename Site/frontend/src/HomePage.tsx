@@ -68,17 +68,6 @@ const FILTER_OPTIONS = [
         ],
     },
     {
-        group: "Entreprise",
-        filters: [
-            {
-                key: "premium",
-                label: "Premium",
-                type: "select",
-                options: ["true", "false"],
-            },
-        ],
-    },
-    {
         group: "Favoris",
         filters: [{
             key: "Favoris", label: "Favoris", type: "select",
@@ -325,22 +314,31 @@ function Home() {
     }, [currentPage]);
 
     // Reset page 1 et re-fetch quand les filtres de base changent
+    // Un seul useEffect qui réagit à tout
     useEffect(() => {
         setCurrentPage(1);
         fetchJobs(1, filters, activeFilters);
-    }, [filters]);
+    }, [filters, activeFilters]);
 
-    // Reset page 1 et re-fetch quand les filtres dynamiques changent
+    // Séparé pour la pagination uniquement
     useEffect(() => {
-        setCurrentPage(1);
-        fetchJobs(1, filters, activeFilters);
-    }, [activeFilters]);
+        fetchJobs(currentPage, filters, activeFilters);
+    }, [currentPage]);
+
+    const fetchAbortRef = useRef<AbortController | null>(null);
 
     const fetchJobs = async (
         page: number,
         filtersParam: Filters,
         dynamicFilters: ActiveFilter[]
     ) => {
+        // Annule le fetch précédent s'il est encore en cours
+        if (fetchAbortRef.current) {
+            fetchAbortRef.current.abort();
+        }
+        const controller = new AbortController();
+        fetchAbortRef.current = controller;
+
         setLoading(true);
 
         try {
@@ -354,7 +352,6 @@ function Home() {
                 type: filtersParam.type,
             });
 
-            // Ajoute les filtres dynamiques à la query string
             dynamicFilters.forEach((f) => {
                 query.append(f.key, f.value);
             });
@@ -362,19 +359,25 @@ function Home() {
             const res = await fetch(
                 `${import.meta.env.VITE_BACKEND_URL}/jobs?${query.toString()}`,
                 {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
+                    headers: { Authorization: `Bearer ${token}` },
+                    signal: controller.signal, // ← annulation
                 }
             );
 
             const data = await res.json();
             const list: JobOffer[] = data.data ?? data;
 
-            setJobs(list);
+            const sorted = [...list].sort((a, b) => {
+                if (a.premium === b.premium) return 0;
+                return a.premium ? -1 : 1;
+            });
+
+            setJobs(sorted);
             setTotalPages(data.totalPages ?? 1);
-            setSelectedJob(list.length > 0 ? list[0] : null);
-        } catch (err) {
+            setSelectedJob(sorted.length > 0 ? sorted[0] : null);
+        } catch (err: unknown) {
+            // On ignore l'erreur si c'est une annulation volontaire
+            if (err instanceof Error && err.name === "AbortError") return;
             console.error("Erreur fetch jobs:", err);
         } finally {
             setLoading(false);
