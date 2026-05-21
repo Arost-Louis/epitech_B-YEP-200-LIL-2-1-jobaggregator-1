@@ -69,7 +69,7 @@ router.post("/", chatLimiter, async (req, res) => {
 
         const llmResponse = await fetch(`${BASE_URL}/chat/completions`, {
             method:  "POST",
-            headers: { "Content-Type": "application/json", "Authorization": "Bearer ${API_KEY}" },
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },
             body: JSON.stringify({
                 model:    MODEL,
                 messages: [
