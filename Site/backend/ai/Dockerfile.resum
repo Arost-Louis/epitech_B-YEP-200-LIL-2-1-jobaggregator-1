@@ -9,7 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN pip install --no-cache-dir \
     flask \
     requests\
-    python-dotenv
+    python-dotenv\
+    mysql-connector-python
 
 COPY server_resum.py .
 COPY data.py .
