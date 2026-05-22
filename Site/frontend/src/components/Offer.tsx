@@ -94,7 +94,7 @@ function Offer({ job, onSelect, isSelected }: OfferProps) {
                 <div className="flex items-center gap-2 min-w-0">
                     <span className="text-white/80 text-sm font-medium truncate">{companyDisplay}</span>
                     {/* BADGE PREMIUM */}
-                    {job.premium && (
+                    {!!job.premium && (
                         <span className="shrink-0 flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">
                             ★ Premium
                         </span>

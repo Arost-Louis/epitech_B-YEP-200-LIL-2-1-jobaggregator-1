@@ -37,9 +37,19 @@ router.get("/", auth, async (req, res) => {
         "Hybride":      "partial",
         "Sur site":     "none",
 
-        "full_remote":  "fulltime",
-        "hybrid":       "partial",
-        "on_site":      "none",
+        "Télétravail":  "fulltime",
+        "Hybride":       "hybrid",
+        "En présentiel":      "no",
+    };
+
+        const favorites = {
+        "Full remote":  "fulltime",
+        "Hybride":      "partial",
+        "Sur site":     "none",
+
+        "Télétravail":  "fulltime",
+        "Hybride":       "hybrid",
+        "En présentiel":      "no",
     };
 
     const contractRaw    = req.query.contractTypes?.trim() || null;
@@ -47,6 +57,9 @@ router.get("/", auth, async (req, res) => {
 
     const remoteRaw      = req.query["details.remotePolicy"]?.trim() || null;
     const remotePolicy   = remoteRaw ? (REMOTE_MAP[remoteRaw] ?? remoteRaw) : null;
+
+    const FavoriteRaw      = req.query["Favoris"]?.trim() || null;
+    const Favoris   = FavoriteRaw ? (favorites[FavoriteRaw] ?? FavoriteRaw) : null;
 
     const requiredExpMin = req.query["details.requiredExperience"]
         ? parseInt(req.query["details.requiredExperience"]) : null;
@@ -90,9 +103,25 @@ router.get("/", auth, async (req, res) => {
         params.push(contractTypes);
     }
 
+        if (type) {
+        conditions.push("jo.contractTypes = ?");
+        params.push(type);
+    }
+
+
+    if (contractTypes) {
+        conditions.push("jo.contractTypes = ?");
+        params.push(contractTypes);
+    }
+
     if (remotePolicy) {
         conditions.push("d.remotePolicy = ?");
         params.push(remotePolicy);
+    }
+
+    if (Favoris) {
+        conditions.push("d.Favoris = ?");
+        params.push(Favoris);
     }
 
     if (requiredExpMin !== null && !isNaN(requiredExpMin)) {

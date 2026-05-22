@@ -1,3 +1,16 @@
+const express = require("express");
+const router = express.Router();
+const mysql = require("mysql2/promise");
+const { auth: authMiddleware } = require("../middleware/auth.js");
+
+// ta config db
+const dbConfig = {
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+};
+
 // GET /jobs/facets
 router.get('/facets', authMiddleware, async (req, res) => {
   const connection = await mysql.createConnection({ ...dbConfig });
@@ -40,3 +53,5 @@ router.get('/facets', authMiddleware, async (req, res) => {
     await connection.end();
   }
 });
+
+module.exports = router;

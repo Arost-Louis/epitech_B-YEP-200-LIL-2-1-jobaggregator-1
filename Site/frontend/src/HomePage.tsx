@@ -46,9 +46,9 @@ const FILTER_OPTIONS = [
         filters: [
             {
                 key: "details.remotePolicy",
-                label: "Remote",
+                label: "politique à distance",
                 type: "select",
-                options: ["full_remote", "hybrid", "on_site"],
+                options: ["Télétravail", "Hybride", "En présentiel"],
             },
         ],
     },
@@ -414,82 +414,100 @@ function Home() {
                         <div className="text-white text-center p-8">
                             Chargement des offres...
                         </div>
+
+                    ) : jobs.length === 0 && activeFilters.length > 1 && activeFilters.some(f => f.key === "Favoris" && f.value === "true") ? (
+                        <div className="text-white text-center p-8">
+                            Vous n'avez aucune offre en favoris qui correspond à vos critères.
+                        </div>
+                    ) : jobs.length === 0 && activeFilters.some(f => f.key === "Favoris" && f.value === "true") ? (
+                        <div className="text-white text-center p-8">
+                            Vous n'avez aucune offre en favoris.
+                        </div>
+                    ) : jobs.length === 0 && activeFilters.length > 0 ? (
+                        <div className="text-white text-center p-8">
+                            Aucune offre ne correspond à vos critères.
+                        </div>
+                    ) : jobs.length === 0 && (filters.search || filters.location) ? (
+                        <div className="text-white text-center p-8">
+                            Aucune offre ne correspond à "{filters.search || filters.location}".
+                        </div>
                     ) : jobs.length === 0 ? (
                         <div className="text-white text-center p-8">
                             Aucune offre disponible.
                         </div>
-                    ) : (
-                        <>
+                    ) :
+                        (
+                            <>
 
-                            {/* PAGINATION */}
-                            {totalPages > 1 && (
-                                <div className="flex justify-center items-center gap-4 pt-6 pb-2">
-                                    <button
-                                        className="bg-[#123739] text-white px-4 py-2 rounded hover:bg-[#1a5558] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                        onClick={() =>
-                                            handlePageChange(currentPage - 1)
-                                        }
-                                        disabled={currentPage === 1}
-                                    >
-                                        ← Précédent
-                                    </button>
+                                {/* PAGINATION */}
+                                {totalPages > 1 && (
+                                    <div className="flex justify-center items-center gap-4 pt-6 pb-2">
+                                        <button
+                                            className="bg-[#123739] text-white px-4 py-2 rounded hover:bg-[#1a5558] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                            onClick={() =>
+                                                handlePageChange(currentPage - 1)
+                                            }
+                                            disabled={currentPage === 1}
+                                        >
+                                            ← Précédent
+                                        </button>
 
-                                    <span className="text-white text-sm">
-                                        Page {currentPage} / {totalPages}
-                                    </span>
+                                        <span className="text-white text-sm">
+                                            Page {currentPage} / {totalPages}
+                                        </span>
 
-                                    <button
-                                        className="bg-[#123739] text-white px-4 py-2 rounded hover:bg-[#1a5558] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                        onClick={() =>
-                                            handlePageChange(currentPage + 1)
-                                        }
-                                        disabled={currentPage === totalPages}
-                                    >
-                                        Suivant →
-                                    </button>
+                                        <button
+                                            className="bg-[#123739] text-white px-4 py-2 rounded hover:bg-[#1a5558] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                            onClick={() =>
+                                                handlePageChange(currentPage + 1)
+                                            }
+                                            disabled={currentPage === totalPages}
+                                        >
+                                            Suivant →
+                                        </button>
+                                    </div>
+                                )}
+                                <div className="grid grid-cols-1 gap-4 w-full">
+                                    {jobs.map((job) => (
+                                        <Offer
+                                            key={job.id}
+                                            job={job}
+                                            onSelect={setSelectedJob}
+                                            isSelected={selectedJob?.id === job.id}
+                                        />
+                                    ))}
                                 </div>
-                            )}
-                            <div className="grid grid-cols-1 gap-4 w-full">
-                                {jobs.map((job) => (
-                                    <Offer
-                                        key={job.id}
-                                        job={job}
-                                        onSelect={setSelectedJob}
-                                        isSelected={selectedJob?.id === job.id}
-                                    />
-                                ))}
-                            </div>
 
-                            {/* PAGINATION */}
-                            {totalPages > 1 && (
-                                <div className="flex justify-center items-center gap-4 pt-6 pb-2">
-                                    <button
-                                        className="bg-[#123739] text-white px-4 py-2 rounded hover:bg-[#1a5558] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                        onClick={() =>
-                                            handlePageChange(currentPage - 1)
-                                        }
-                                        disabled={currentPage === 1}
-                                    >
-                                        ← Précédent
-                                    </button>
+                                {/* PAGINATION */}
+                                {totalPages > 1 && (
+                                    <div className="flex justify-center items-center gap-4 pt-6 pb-2">
+                                        <button
+                                            className="bg-[#123739] text-white px-4 py-2 rounded hover:bg-[#1a5558] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                            onClick={() =>
+                                                handlePageChange(currentPage - 1)
+                                            }
+                                            disabled={currentPage === 1}
+                                        >
+                                            ← Précédent
+                                        </button>
 
-                                    <span className="text-white text-sm">
-                                        Page {currentPage} / {totalPages}
-                                    </span>
+                                        <span className="text-white text-sm">
+                                            Page {currentPage} / {totalPages}
+                                        </span>
 
-                                    <button
-                                        className="bg-[#123739] text-white px-4 py-2 rounded hover:bg-[#1a5558] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                        onClick={() =>
-                                            handlePageChange(currentPage + 1)
-                                        }
-                                        disabled={currentPage === totalPages}
-                                    >
-                                        Suivant →
-                                    </button>
-                                </div>
-                            )}
-                        </>
-                    )}
+                                        <button
+                                            className="bg-[#123739] text-white px-4 py-2 rounded hover:bg-[#1a5558] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                            onClick={() =>
+                                                handlePageChange(currentPage + 1)
+                                            }
+                                            disabled={currentPage === totalPages}
+                                        >
+                                            Suivant →
+                                        </button>
+                                    </div>
+                                )}
+                            </>
+                        )}
                 </div>
 
                 {/* DETAIL JOB */}
