@@ -1,18 +1,22 @@
+jest.mock("franc-min", () => ({
+    franc: () => "fra"
+}));
+
+jest.mock("trigram-utils", () => ({}));
+
 const jwt = require("jsonwebtoken");
 
-// ── Setup env ─────────────────────────────────────────────────
 process.env.JWT_SECRET = "test-secret";
 process.env.INTERNAL_API_KEY = "test-internal-key";
 
-// ── Mock db ───────────────────────────────────────────────────
 jest.mock("../../db.js", () => ({
     db: { query: jest.fn() },
 }));
 
 const { db } = require("../../db.js");
 const { auth, adminAuth, internalAuth } = require("../../middleware/auth.js");
+const { processField } = require("../../textUtils.js");
 
-// Helpers
 const makeRes = () => {
     const res = {};
     res.status = jest.fn().mockReturnValue(res);
@@ -23,9 +27,6 @@ const makeRes = () => {
 const validToken = (payload = { id: 1, email: "test@epitech.eu" }) =>
     jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1h" });
 
-// ══════════════════════════════════════════════════════════════
-//  auth()
-// ══════════════════════════════════════════════════════════════
 describe("middleware auth()", () => {
     beforeEach(() => jest.clearAllMocks());
 
@@ -55,7 +56,7 @@ describe("middleware auth()", () => {
 
     test("401 — token présent dans la blacklist (session expirée)", async () => {
         const token = validToken();
-        db.query.mockResolvedValueOnce([[{ token }]]); // blacklisté
+        db.query.mockResolvedValueOnce([[{ token }]]);
 
         const req  = { headers: { authorization: `Bearer ${token}` } };
         const res  = makeRes();
@@ -70,7 +71,7 @@ describe("middleware auth()", () => {
 
     test("✓ token valide, non blacklisté → next() appelé", async () => {
         const token = validToken({ id: 42, email: "ok@epitech.eu" });
-        db.query.mockResolvedValueOnce([[]]); // pas en blacklist
+        db.query.mockResolvedValueOnce([[]]);
 
         const req  = { headers: { authorization: `Bearer ${token}` } };
         const res  = makeRes();
@@ -83,9 +84,6 @@ describe("middleware auth()", () => {
     });
 });
 
-// ══════════════════════════════════════════════════════════════
-//  adminAuth()
-// ══════════════════════════════════════════════════════════════
 describe("middleware adminAuth()", () => {
     beforeEach(() => jest.clearAllMocks());
 
@@ -129,9 +127,6 @@ describe("middleware adminAuth()", () => {
     });
 });
 
-// ══════════════════════════════════════════════════════════════
-//  internalAuth()
-// ══════════════════════════════════════════════════════════════
 describe("middleware internalAuth()", () => {
     test("403 — aucune clé dans les headers", () => {
         const req  = { headers: {} };
@@ -164,5 +159,25 @@ describe("middleware internalAuth()", () => {
         internalAuth(req, res, next);
 
         expect(next).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("textUtils - processField", () => {
+    test("trim les espaces", async () => {
+        expect(await processField("  hello  ")).toBe("hello");
+    });
+
+    test("convertit number en string", async () => {
+        expect(await processField(123)).toBe("123");
+    });
+
+    test("null et undefined", async () => {
+        expect(await processField(null)).toBe("");
+        expect(await processField(undefined)).toBe("");
+    });
+
+    test("string vide ou espaces", async () => {
+        expect(await processField("")).toBe("");
+        expect(await processField("   ")).toBe("");
     });
 });

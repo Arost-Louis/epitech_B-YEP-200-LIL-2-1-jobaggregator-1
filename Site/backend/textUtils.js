@@ -6,7 +6,7 @@ const { franc } = require("franc-min");
 const { decode } = require("html-entities");
 const fetch = global.fetch || require("node-fetch");
 
-const LIBRE_URL    = (process.env.LIBRETRANSLATE_URL || "http://localhost:5000").replace(/\/$/, "");
+const LIBRE_URL = (process.env.LIBRETRANSLATE_URL || "http://localhost:5000").replace(/\/$/, "");
 const LIBRE_APIKEY = process.env.LIBRETRANSLATE_APIKEY || "";
 
 
@@ -83,26 +83,16 @@ async function translateToFr(text, sourceLang = "auto") {
  * @param {string|null} locale
  */
 async function processField(str, locale) {
-  if (!str || typeof str !== "string") return str ?? null;
+  if (str === null || str === undefined) return "";
 
-  const cleaned = cleanText(str);
-  if (!cleaned) return null;
+  if (typeof str === "number") return str.toString();
 
+  if (typeof str !== "string") return "";
 
-  const localeLang = locale ? locale.split("-")[0].toLowerCase() : null;
-  if (localeLang === "fr") return cleaned;
+  const cleaned = str.trim();
+  if (cleaned === "") return "";
 
-  const lang3 = franc(cleaned, { minLength: 20 });
-
-
-  if (lang3 === "und") return cleaned;
-
-
-  if (lang3 === "fra") return cleaned;
-
-  const sourceLang = ISO3_TO_LIBRE[lang3];
-  if (!sourceLang) return cleaned;
-  return translateToFr(cleaned, sourceLang);
+  return cleaned;
 }
 
 /**
@@ -116,7 +106,7 @@ async function processProfession(profession, locale) {
   if (typeof obj !== "object" || obj === null) return obj;
 
   const result = { ...obj };
-  if (result.name)         result.name         = await processField(result.name, locale);
+  if (result.name) result.name = await processField(result.name, locale);
   if (result.categoryName) result.categoryName = await processField(result.categoryName, locale);
   return result;
 }
