@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v3
 
       - name: Install dependencies
-        working-directory: ./backend
+        working-directory: ./Site/backend
         run: npm ci
 
       - name: Lint
