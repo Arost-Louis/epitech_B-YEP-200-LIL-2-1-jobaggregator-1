@@ -9,16 +9,21 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 const COOLDOWN_MS = 3000;
 
 function Chatbot() {
-    const [isOpen, setIsOpen]       = useState(false);
-    const [messages, setMessages]   = useState<Message[]>([
+    if (import.meta.env.VITE_ENABLE_CHATBOT !== "true") {
+        return (null)
+    }
+
+
+    const [isOpen, setIsOpen] = useState(false);
+    const [messages, setMessages] = useState<Message[]>([
         { text: "Bonjour 👋 Je suis EpiBot ! Dis-moi quel type de poste tu cherches.", sender: "bot" },
     ]);
-    const [input, setInput]         = useState("");
-    const [loading, setLoading]     = useState(false);
-    const [cooldown, setCooldown]   = useState(false);
+    const [input, setInput] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [cooldown, setCooldown] = useState(false);
     const [countdown, setCountdown] = useState(0);
-    const bottomRef                 = useRef<HTMLDivElement>(null);
-    const timerRef                  = useRef<ReturnType<typeof setInterval> | null>(null);
+    const bottomRef = useRef<HTMLDivElement>(null);
+    const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
 
     useEffect(() => {
@@ -94,9 +99,9 @@ function Chatbot() {
         <div
             className={`flex flex-col fixed bottom-5 left-5 overflow-hidden shadow-lg transition-all duration-300 z-50
             ${isOpen
-                ? "bg-white w-80 h-[500px] rounded-2xl"
-                : "bg-white w-16 h-16 rounded-full items-center justify-center cursor-pointer"
-            }`}
+                    ? "bg-white w-80 h-[500px] rounded-2xl"
+                    : "bg-white w-16 h-16 rounded-full items-center justify-center cursor-pointer"
+                }`}
             onClick={() => !isOpen && setIsOpen(true)}
         >
             {isOpen ? (
@@ -121,9 +126,9 @@ function Chatbot() {
                                 key={index}
                                 className={`max-w-[75%] p-3 rounded-2xl text-sm whitespace-pre-wrap
                                 ${msg.sender === "user"
-                                    ? "bg-blue-500 text-white self-end rounded-br-sm"
-                                    : "bg-white text-black self-start rounded-bl-sm shadow-sm"
-                                }`}
+                                        ? "bg-blue-500 text-white self-end rounded-br-sm"
+                                        : "bg-white text-black self-start rounded-bl-sm shadow-sm"
+                                    }`}
                             >
                                 {msg.text}
                             </div>

@@ -61,7 +61,7 @@ function Header() {
                 <div className="flex flex-row h-[99%] w-[85%] p-5 gap-10 justify-end">
                     {isAdmin && (
                         <button
-                            className="bg-[#012ec9] w-fit h-full p-2 rounded-[20px] hover:scale-105 transition-all duration-300"
+                            className="bg-[#012ec9] w-fit h-fit p-2 rounded-[20px] hover:scale-105 transition-all duration-300"
                             onClick={() => navigate("/admin")}
                         >
                             DASHBOARD
@@ -109,7 +109,7 @@ function Header() {
                         </div>
                     ) : (
                         <button
-                            className="bg-[#242424] w-fit h-full rounded-[20px] p-2 hover:scale-105 duration-300"
+                            className="bg-[#242424] w-fit h-fit rounded-[20px] p-2 hover:scale-105 duration-300"
                             onClick={() => navigate("/login")}
                         >
                             CONNEXION
