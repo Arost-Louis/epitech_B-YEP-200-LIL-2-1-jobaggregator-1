@@ -1,5 +1,0 @@
- Titre de l'offre: Lead Software Engineer Fullstack Node Vue, contrat permanent, hybride à Rennes
-Employeur: CYIM, entreprise spécialisée dans les services informatiques pour les sociétés savantes médicales
-Lieu: Rennes, France
-Position: [NO_DATA] (données manquantes)
-Description: L'entreprise CYIM offre des services numériques avancés à des institutions prestigieuses dans le domaine de la médecine. Ils fournissent des solutions informatiques adaptées aux besoins spécifiques de leurs clients, incluant la gestion d'événements (services clé). L'offre est pour un poste de Lead Software Engineer Fullstack Node Vue à Rennes, avec une option hybride.

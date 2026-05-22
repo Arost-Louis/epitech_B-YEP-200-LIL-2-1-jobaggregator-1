@@ -237,7 +237,7 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                             setResumeLoading(true);
                             setResumeError(null);
                             try {
-                                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/${import.meta.env.RESUM_CACHE_PATH}/${job.id}.txt`);
+                                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/resumes/${job.id}.txt`);
                                 if (res.status === 404) {
                                     setResumeError("Aucun résumé disponible pour cette offre.");
                                     return;
