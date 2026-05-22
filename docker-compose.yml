@@ -33,6 +33,7 @@ services:
       - ./filter.js:/app/filter.js
       - ./jobs.json:/app/jobs.json
       - /app/node_modules
+      - ./resum_cache:/resum_cache
   frontend:
     build:
       context: ./Site/frontend

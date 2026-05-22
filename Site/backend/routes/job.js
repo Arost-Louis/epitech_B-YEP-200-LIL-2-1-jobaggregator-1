@@ -1,9 +1,14 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
+const fs = require("fs");
+const path = require("path");
 const { auth, internalAuth, optionalAuth } = require("../middleware/auth.js");
 const { db } = require("../db.js");
 
 const router = express.Router();
+
+const RESUM_CACHE_DIR = path.join(__dirname, "../../../resum_cache");
+console.log("[resum] cache dir:", RESUM_CACHE_DIR);
 
 /* ===============================================================*/
 /* ===============================================================*/
@@ -244,6 +249,27 @@ router.get("/internal/:id", internalAuth, async (req, res) => {
         console.error(err);
         res.status(500).json({ error: "Erreur serveur" });
     }
+});
+
+
+/* ===============================================================
+ *               GET résumé en cache pour un job
+ * =============================================================== */
+router.get("/:id/resume", auth, (req, res) => {
+    const jobId = parseInt(req.params.id, 10);
+    if (isNaN(jobId)) return res.status(400).json({ error: "ID invalide" });
+
+    const filePath = path.join(RESUM_CACHE_DIR, `${jobId}.txt`);
+    if (!filePath.startsWith(RESUM_CACHE_DIR)) {
+        return res.status(400).json({ error: "ID invalide" });
+    }
+
+    if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ error: "Résumé non disponible", debug_path: filePath });
+    }
+
+    const content = fs.readFileSync(filePath, "utf8").trim();
+    res.json({ resume: content });
 });
 
 

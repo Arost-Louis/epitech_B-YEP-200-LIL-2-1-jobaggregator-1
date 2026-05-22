@@ -1,4 +1,5 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 import json
 import urllib.request
 import os
@@ -9,6 +10,7 @@ from data import recover_data
 load_dotenv()
 
 app = Flask(__name__)
+CORS(app, origins=os.getenv("FRONTEND_URL", "*"))
 
 BASE_URL = os.getenv("LLM_BASE_URL")
 API_KEY = os.getenv("LLM_API_KEY")
