@@ -24,6 +24,7 @@ jest.mock("../../middleware/auth.js", () => ({
         next();
     },
     adminAuth: (req, res, next) => next(),
+    optionalAuth: (req, res, next) => next(),
 }));
 
 jest.mock("../../routes/admin.js", () => {
