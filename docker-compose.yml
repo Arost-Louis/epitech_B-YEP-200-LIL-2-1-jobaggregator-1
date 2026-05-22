@@ -62,7 +62,31 @@ services:
       - db_data:/var/lib/mysql
       - ./Job_Aggregator.sql:/docker-entrypoint-initdb.d/Job_Aggregator.sql
   
+  resum-service:
+    build:
+      context: ./Site/backend/ai
+      dockerfile: Dockerfile.resum
+    ports:
+      - "5005:5005"
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - backend
+    volumes:
+        - resum_cache:/Site/backend/ai/job
+
+  ai-tips-service:
+    build:
+      context: ./Site/backend/ai
+      dockerfile: Dockerfile.tips
+    ports:
+      - "5001:5001"
+    restart: always
+    env_file:
+      - .env
 
 volumes:
   db_data:
+  resum_cache:
 

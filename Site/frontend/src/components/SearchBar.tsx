@@ -23,9 +23,9 @@ function SearchBar({ filters, setFilters }: Props) {
     }, [search, location]);
 
     return (
-        <div className="flex flex-row bg-[#282828] h-[50px] w-full rounded-[20px] justify-center items-center">
+        <div className="flex flex-row bg-[#484848] h-[50px] w-full rounded-[20px] justify-center items-center">
             <input
-                className="flex-1 h-[90%] w-full rounded-[10px] text-white border-none outline-none px-4 placeholder:text-gray-400 bg-transparent"
+                className="flex-1 h-[90%] w-full rounded-[10px] text-white border-none outline-none px-4 placeholder:text-white bg-transparent"
                 type="text"
                 placeholder="Poste"
                 value={search}
@@ -33,7 +33,7 @@ function SearchBar({ filters, setFilters }: Props) {
             />
             <div className="flex bg-black w-[2px] rounded-[50px] h-[90%]" />
             <input
-                className="flex-1 h-[90%] w-full rounded-[10px] text-white border-none outline-none px-4 placeholder:text-gray-400 bg-transparent"
+                className="flex-1 h-[90%] w-full rounded-[10px] text-white border-none outline-none px-4 placeholder:text-white bg-transparent"
                 type="text"
                 placeholder="Lieu"
                 value={location}

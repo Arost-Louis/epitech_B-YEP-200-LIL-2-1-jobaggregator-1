@@ -89,7 +89,7 @@ function Offer({ job, onSelect, isSelected }: OfferProps) {
         >
             {/* HEADER */}
             <div className={`flex flex-row w-full items-center justify-between px-4 py-3 gap-2 ${
-                job.premium ? "bg-[#12100a]" : "bg-[#111111]"
+                !!job.premium ? "bg-[#12100a]" : "bg-[#111111]"
             }`}>
                 <div className="flex items-center gap-2 min-w-0">
                     <span className="text-white/80 text-sm font-medium truncate">{companyDisplay}</span>

@@ -11,7 +11,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="w-full h-auto bg-[#0d1117] py-2 text-center text-xs opacity-40">
+    <footer className="w-full h-auto bg-[#0d1117] py-2 text-center text-xs text-white">
       v{version}
     </footer>
   );

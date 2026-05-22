@@ -5,6 +5,7 @@ const { filterJobs, buildSystemPrompt } = require("./filter");
 
 const BASE_URL = process.env.LLM_BASE_URL || "http://host.docker.internal:1234/v1";
 const MODEL    = process.env.LLM_MODEL    || "gemma-4-e4b";
+const API_KEY  = process.env.LLM_API_KEY  || "lm-studio";
 const TOP_K    = parseInt(process.env.TOP_K || "5", 10);
 
 async function getConnection() {
@@ -195,7 +196,7 @@ async function loadJobsFromDB(connection) {
         console.log("\n🤖 Envoi au LLM...");
         const response = await fetch(`${BASE_URL}/chat/completions`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },
           body: JSON.stringify({
             model: MODEL,
             messages: [

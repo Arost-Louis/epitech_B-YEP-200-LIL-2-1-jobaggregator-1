@@ -7,6 +7,7 @@ const { loadJobsFromDB } = require("../bot");
 require("dotenv").config();
 
 const BASE_URL = process.env.LLM_BASE_URL || "http://host.docker.internal:1234/v1";
+const API_KEY  = process.env.LLM_API_KEY  || "";
 const MODEL    = process.env.LLM_MODEL    || "gemma-4-e4b";
 const TOP_K    = parseInt(process.env.TOP_K || "10", 10);
 
@@ -68,12 +69,11 @@ router.post("/", chatLimiter, async (req, res) => {
 
         const llmResponse = await fetch(`${BASE_URL}/chat/completions`, {
             method:  "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },
             body: JSON.stringify({
                 model:    MODEL,
                 messages: [
-                    { role: "system", content: systemPrompt },
-                    { role: "user",   content: message },
+                    { role: "user", content: `${systemPrompt}\n\n${message}` },
                 ],
                 temperature: 0.3,
                 max_tokens:  1800,

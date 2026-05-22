@@ -4,6 +4,7 @@ const mysql = require("mysql2");
 const userRoutes = require("../routes/user.js");
 const jobRoutes = require("../routes/job.js");
 const adminRoutes = require("../routes/admin.js");
+const chatbotRoutes = require("../routes/chatbot.js");
 require("dotenv").config();
 
 const app = express();
@@ -93,6 +94,7 @@ app.get("/version", (req, res) => {
 app.use("/", userRoutes);
 app.use("/jobs", jobRoutes);
 app.use("/admin", adminRoutes);
+app.use("/chatbot", chatbotRoutes);
 
 
 const PORT = Number(process.env.PORT);

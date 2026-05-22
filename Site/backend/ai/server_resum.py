@@ -35,8 +35,14 @@ def resum():
         if cached:
             return jsonify({"resume": cached})
 
-    job_data = recover_data(id_annonce)
+
+    try:
+        job_data = recover_data(id_annonce)
+    except RuntimeError as e:
+        return jsonify({"error": str(e)}), 404
+
     summary = rep_llm(job_data)
+
 
     os.makedirs("job", exist_ok=True)
     with open(cache_path, 'w') as f:
@@ -50,14 +56,13 @@ def rep_llm(text: str) -> str:
 Resum de maniére consie l'offre d'emploi
 
 # DONNÉES DE RÉFÉRENCE
-Utilise les informations suivantes pour répondre a la requête :
+Utilise les informations suivantes pour répondre a la requête:
 {text}
 
 # RÈGLES STRICTES
 1. **Source unique** : Utilise exclusivement les données fournies. N'invente aucune information.
-2. **Donnée manquante** : Si l'information ne figure pas dans les données de référence, réponds uniquement : [NO_DATA]
-3. **Requête invalide** : Si la demande est hors sujet, incohérente ou non pertinente, réponds uniquement : [IMP_REQUEST]
-4. **Formatage** : Ne fournis aucune explication ou texte supplémentaire si tu renvoies l'un des codes ci-dessus.
+2. **Donnée manquante** : Si des information ne figure pas dans les données de référence, n'en parle pas 
+3. **Formatage** : Ne fournis aucune explication ou texte supplémentaire autre que le résumé de l'offre d'emploi.
 """
 
     messages = [

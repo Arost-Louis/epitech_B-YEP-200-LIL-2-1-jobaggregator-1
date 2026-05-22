@@ -1,6 +1,6 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
-const { auth, internalAuth } = require("../middleware/auth.js");
+const { auth, internalAuth, optionalAuth } = require("../middleware/auth.js");
 const { db } = require("../db.js");
 
 const router = express.Router();
@@ -13,7 +13,7 @@ const router = express.Router();
 /* ===============================================================
  *                       GET ALL Job Offer
  * =============================================================== */
-router.get("/", auth, async (req, res) => {
+router.get("/", optionalAuth, async (req, res) => {
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 4));
     const offset = (page - 1) * limit;
@@ -164,10 +164,9 @@ router.get("/", auth, async (req, res) => {
         : "";
 
     try {
-        const userId = req.user.id;
+        const userId = req.user?.id ?? null;
 
-
-        const favJoin = favoritesOnly
+        const favJoin = (favoritesOnly && userId)
             ? `INNER JOIN fav_job_offer fav ON fav.job_offer_id = jo.id AND fav.USER_ID = ${db.escape(userId)}`
             : "";
 
