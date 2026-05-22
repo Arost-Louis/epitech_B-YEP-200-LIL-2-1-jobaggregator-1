@@ -133,8 +133,8 @@ const LIBRE_URL = (
 ).replace(/\/$/, "");
 
 async function waitForLibreTranslate(
-  timeoutMs = 5 * 60 * 1000,
-  intervalMs = 5000,
+  timeoutMs = 30 * 60 * 1000,
+  intervalMs = 5000,  
 ) {
   const deadline = Date.now() + timeoutMs;
   console.log("⏳ Attente de LibreTranslate…");
