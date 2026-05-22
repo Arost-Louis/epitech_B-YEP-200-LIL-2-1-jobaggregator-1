@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { JobOffer } from "./Offer";
+import AITipsButton from './AITipsButton';
 
 const CONTRACT_LABELS: Record<string, string> = {
     apprenticeship: "Alternance",
@@ -165,6 +166,7 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                     {favMessage && (
                         <span className="text-xs text-gray-400">{favMessage}</span>
                     )}
+                    <AITipsButton job={job} />
                 </div>
             </div>
 
