@@ -8,6 +8,7 @@ RUN npm install
 RUN npm install nodemailer
 RUN npm install @getbrevo/brevo
 RUN npm install franc-min html-entities
+RUN npm install franc-min
 COPY . .
 
 RUN chmod +x /app/server/wait-for.sh

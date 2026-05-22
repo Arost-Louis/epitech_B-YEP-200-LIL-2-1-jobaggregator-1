@@ -16,9 +16,9 @@ const db = mysql.createConnection({
 
 db.connect(err => {
     if (err) {
-        console.error("❌ Erreur MySQL :", err);
+        console.error(" Erreur MySQL :", err);
     } else {
-        console.log("✅ Connecté à MySQL dans Docker !");
+        console.log(" Connecté à MySQL dans Docker !");
     }
 });
 
@@ -60,5 +60,5 @@ app.get("/users", (req, res) => {
 
 const PORT = Number(process.env.PORT);
 app.listen(PORT, () => {
-    console.log(`🚀 Backend Docker lancé sur http://localhost:${PORT}`);
+    console.log(` Backend Docker lancé sur http://localhost:${PORT}`);
 });

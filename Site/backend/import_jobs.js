@@ -7,13 +7,7 @@ const { cleanText, processField, processProfession } = require("./textUtils");
 const API_KEY = process.env.API_KEY;
 const BASE_URL = process.env.API_URL;
 
-const IMPORT_INTERVAL_MINUTES = parseInt(
-  process.env.IMPORT_INTERVAL_MINUTES || "30",
-);
-
-const TRANSLATION_BATCH_SIZE = parseInt(
-  process.env.TRANSLATION_BATCH_SIZE || "10",
-);
+const TRANSLATION_BATCH_SIZE = parseInt(process.env.TRANSLATION_BATCH_SIZE || "1");
 
 const NOISE_PATTERN = /^[\s\-_=/|\\.*#]{3,}$|^\/{2,}[-=_  *]{2,}\/{0,2}$/;
 
@@ -120,11 +114,11 @@ async function purgeInvalidJobsFromDB(connection) {
       );
       deleted++;
     } catch (err) {
-      console.error(`  ❌ Échec suppression id=${row.id} :`, err.message);
+      console.error(`   Échec suppression id=${row.id} :`, err.message);
     }
   }
 
-  console.log(`🧹 Nettoyage terminé — ${deleted} offre(s) supprimée(s).`);
+  console.log(` Nettoyage terminé — ${deleted} offre(s) supprimée(s).`);
   return deleted;
 }
 
@@ -143,7 +137,7 @@ async function waitForLibreTranslate(
     try {
       const res = await fetch(`${LIBRE_URL}/languages`, { method: "GET" });
       if (res.ok) {
-        console.log("✅ LibreTranslate est prêt.");
+        console.log(" LibreTranslate est prêt.");
         return true;
       }
     } catch {}
@@ -151,7 +145,7 @@ async function waitForLibreTranslate(
   }
 
   console.warn(
-    "⚠️  LibreTranslate indisponible après timeout — traduction reportée au prochain cycle.",
+    "  LibreTranslate indisponible après timeout — traduction reportée au prochain cycle.",
   );
   return false;
 }
@@ -182,7 +176,7 @@ async function translatePendingJobs(connection) {
 
     if (rows.length === 0) break;
 
-    console.log(`  📦 Batch traduction : ${rows.length} offre(s)`);
+    //console.log(`   Batch traduction : ${rows.length} offre(s)`);
 
     await Promise.all(
       rows.map(async (row) => {
@@ -217,7 +211,7 @@ async function translatePendingJobs(connection) {
 
           total_trad++;
         } catch (err) {
-          console.error(`  ❌ Échec traduction id=${row.id} :`, err.message);
+          console.error(`  Échec traduction id=${row.id} :`, err.message);
         }
       }),
     );
@@ -236,7 +230,7 @@ async function translatePendingJobs(connection) {
     await sleep(200);
   }
 
-  console.log(`🌐 Traduction terminée — ${total_trad} offre(s) traduite(s).`);
+  console.log(` Traduction terminée — ${total_trad} offre(s) traduite(s).`);
   return total_trad;
 }
 
@@ -258,7 +252,7 @@ async function importFromAPI() {
   try {
     await connection.execute("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
     await connection.execute("SET CHARACTER SET utf8mb4");
-    console.log("🚀 Import depuis API…");
+    console.log(" Import depuis API…");
 
     await purgeInvalidJobsFromDB(connection);
 
@@ -349,19 +343,19 @@ async function importFromAPI() {
         headers: { "X-API-Key": API_KEY, Accept: "application/json" },
       });
 
-      console.log(`📄 Page ${page} - Status: ${response.status}`);
+      console.log(`Page ${page} - Status: ${response.status}`);
 
       const buffer = await response.arrayBuffer();
 
       if (response.status !== 200) {
         const errorText = new TextDecoder("utf-8").decode(buffer);
-        console.error("❌ Erreur API :", errorText);
+        console.error(" Erreur API :", errorText);
         break;
       }
 
       const data = JSON.parse(new TextDecoder("utf-8").decode(buffer));
       const jobs = data.values || [];
-      console.log(`📦 ${jobs.length} jobs récupérés`);
+      console.log(` ${jobs.length} jobs récupérés`);
 
       if (jobs.length === 0) break;
 
@@ -420,7 +414,7 @@ async function importFromAPI() {
                 [existingId],
               );
               console.warn(
-                `  🗑  Offre [${globalId}] retirée de la base (données devenues invalides)`,
+                `    Offre [${globalId}] retirée de la base (données devenues invalides)`,
               );
             }
             continue;
@@ -484,7 +478,7 @@ async function importFromAPI() {
           }
 
           if (!insertId) {
-            console.warn(`⚠️  Impossible de retrouver l'id pour ${cleanTitle}`);
+            console.warn(`  Impossible de retrouver l'id pour ${cleanTitle}`);
             totalSkipped++;
             continue;
           }
@@ -614,7 +608,7 @@ async function importFromAPI() {
           }
         } catch (err) {
           console.error(
-            `❌ Erreur insert/update (${job.title || "unknown"}) :`,
+            ` Erreur insert/update (${job.title || "unknown"}) :`,
             err.message,
           );
         }
@@ -625,12 +619,12 @@ async function importFromAPI() {
     }
 
     console.log(
-      `🎉 IMPORT TERMINÉ — insérés: ${totalInserted} | mis à jour: ${totalUpdated} | ignorés: ${totalSkipped} | invalides filtrés: ${totalInvalid}`,
+      ` IMPORT TERMINÉ — insérés: ${totalInserted} | mis à jour: ${totalUpdated} | ignorés: ${totalSkipped} | invalides filtrés: ${totalInvalid}`,
     );
 
     await translatePendingJobs(connection);
   } catch (err) {
-    console.error("💥 ERREUR FATALE :", err.message);
+    console.error(" ERREUR FATALE :", err.message);
   } finally {
     await connection.end();
   }
@@ -649,28 +643,28 @@ function msUntilMidnight() {
 }
 
 async function runScheduler() {
-  console.log("⏰ Scheduler démarré — exécution chaque nuit à minuit");
+  console.log(" Scheduler démarré — exécution chaque nuit à minuit");
 
   console.log(`\n${"─".repeat(60)}`);
-  console.log(`🕐 Lancement initial : ${new Date().toISOString()}`);
+  console.log(` Lancement initial : ${new Date().toISOString()}`);
   await importFromAPI();
 
   while (true) {
     const waitMs = msUntilMidnight();
     const waitMins = Math.round(waitMs / 60000);
 
-    console.log(`✅ Prochaine exécution dans ~${waitMins} min (à minuit)`);
+    console.log(` Prochaine exécution dans ~${waitMins} min (à minuit)`);
     await sleep(waitMs);
 
     console.log(`\n${"─".repeat(60)}`);
-    console.log(`🕐 Lancement : ${new Date().toISOString()}`);
+    console.log(` Lancement : ${new Date().toISOString()}`);
     await importFromAPI();
   }
 }
 
 if (require.main === module) {
   runScheduler().catch((err) => {
-    console.error("💥 Scheduler crash :", err.message);
+    console.error(" Scheduler crash :", err.message);
     process.exit(1);
   });
 }

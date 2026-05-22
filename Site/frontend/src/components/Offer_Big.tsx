@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { JobOffer } from "./Offer";
+import AITipsButton from './AITipsButton';
 
 const CONTRACT_LABELS: Record<string, string> = {
     apprenticeship: "Alternance",
@@ -90,10 +91,12 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
 
     const salaryText = (() => {
         if (!job.salaryMin && !job.salaryMax) return null;
-        const currency = job.salaryCurrency ?? "€";
-        const recurrence = job.salaryRecurrence ?? "an";
-        if (job.salaryMin && job.salaryMax) return `${job.salaryMin.toLocaleString()} – ${job.salaryMax.toLocaleString()} ${currency} / ${recurrence}`;
-        if (job.salaryMaxParYear) return `Jusqu'à ${job.salaryMaxParYear.toLocaleString()} ${currency} / an`;
+        const cur = job.salaryCurrency === "EUR" ? "€" : (job.salaryCurrency ?? "€");
+        const fmt = (v: number) => `${v}k${cur}`;
+        const rec = job.salaryRecurrence === "yearly" ? "/ an" : job.salaryRecurrence === "monthly" ? "/ mois" : "";
+        if (job.salaryMin && job.salaryMax) return `${fmt(job.salaryMin)} – ${fmt(job.salaryMax)} ${rec}`.trim();
+        if (job.salaryMin) return `Dès ${fmt(job.salaryMin)} ${rec}`.trim();
+        if (job.salaryMax) return `Jusqu'à ${fmt(job.salaryMax)} ${rec}`.trim();
         return null;
     })();
 
@@ -115,7 +118,7 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                             className="text-white/40 hover:text-white text-xl leading-none transition-colors"
                             aria-label="Fermer"
                         >
-                            ×
+                            
                         </button>
                     </div>
                     <p className="text-gray-400 text-sm">
@@ -143,7 +146,6 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                 <div>
                     <div className="flex items-center gap-2 flex-wrap">
                         <div className="text-xl font-bold text-white">{job.title}</div>
-                        {/* BADGE PREMIUM */}
                         {!!job.premium && (
                             <span className="flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">
                                 ★ Premium
@@ -166,6 +168,7 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                     {favMessage && (
                         <span className="text-xs text-gray-400">{favMessage}</span>
                     )}
+                    <AITipsButton job={job} />
                 </div>
             </div>
 
