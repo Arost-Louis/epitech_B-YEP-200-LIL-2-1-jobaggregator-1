@@ -97,11 +97,6 @@ function PInfo() {
                         </p>
                     </div>
                 </div> */}
-                    <button type="button" className="flex border-[4px] items-center rounded-[20px] w-fit justify-start p-2 hover:scale-105 hover:border-[5px] duration-500 cursor-pointer" onClick={handleLogout}>
-                        <p className="text-bold text-[#3fb950] text-[22px]">
-                            Deconnexion
-                        </p>
-                    </button>
                 {/* </div> */}
                 <button
                     type="button"
