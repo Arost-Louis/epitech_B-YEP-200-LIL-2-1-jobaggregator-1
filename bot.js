@@ -161,19 +161,19 @@ async function loadJobsFromDB(connection) {
   const connection = await getConnection();
 
   try {
-    console.log("📂 Chargement des offres depuis la base de données...");
+    console.log(" Chargement des offres depuis la base de données...");
     const startLoad = Date.now();
     const allJobs = await loadJobsFromDB(connection);
-    console.log(`✅ ${allJobs.length.toLocaleString()} offres chargées en ${Date.now() - startLoad}ms`);
+    console.log(` ${allJobs.length.toLocaleString()} offres chargées en ${Date.now() - startLoad}ms`);
 
     if (allJobs.length === 0) {
-      console.log("⚠️  Aucune offre trouvée en base. Lance d'abord l'import API.");
+      console.log("  Aucune offre trouvée en base. Lance d'abord l'import API.");
       return;
     }
 
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 
-    rl.question("\n🔍 Pose ta question à l'IA : ", async (userPrompt) => {
+    rl.question("\n Pose ta question à l'IA : ", async (userPrompt) => {
       try {
 
         const t0 = Date.now();
@@ -186,14 +186,14 @@ async function loadJobsFromDB(connection) {
         console.log(`   Champs envoyés au LLM : ${fields.join(", ")}`);
 
         if (jobs.length === 0) {
-          console.log("\n⚠️  Aucune offre correspondante. Essaie une autre formulation.");
+          console.log("\n  Aucune offre correspondante. Essaie une autre formulation.");
           rl.close();
           return;
         }
 
         const systemPrompt = buildSystemPrompt(jobs, intents, keywords, fields);
 
-        console.log("\n🤖 Envoi au LLM...");
+        console.log("\n Envoi au LLM...");
         const response = await fetch(`${BASE_URL}/chat/completions`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },
@@ -209,7 +209,7 @@ async function loadJobsFromDB(connection) {
         });
 
         if (!response.ok) {
-          console.error("❌ Erreur LLM :", await response.text());
+          console.error(" Erreur LLM :", await response.text());
           rl.close();
           return;
         }
@@ -220,14 +220,14 @@ async function loadJobsFromDB(connection) {
         console.log("─────────────────────────────────────────");
 
       } catch (err) {
-        console.error("💥 ERREUR :", err.message);
+        console.error(" ERREUR :", err.message);
       } finally {
         rl.close();
       }
     });
 
   } catch (err) {
-    console.error("💥 ERREUR DB :", err.message);
+    console.error(" ERREUR DB :", err.message);
   } finally {
     await connection.end();
   }

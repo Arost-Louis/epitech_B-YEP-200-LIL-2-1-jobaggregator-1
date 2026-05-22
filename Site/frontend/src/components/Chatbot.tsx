@@ -73,7 +73,7 @@ function Chatbot() {
             if (response.status === 429) {
                 setMessages((prev) => [
                     ...prev,
-                    { text: "⏳ Tu envoies trop de messages ! Attends 1 minute avant de réessayer.", sender: "bot" },
+                    { text: " Tu envoies trop de messages ! Attends 1 minute avant de réessayer.", sender: "bot" },
                 ]);
                 return;
             }
@@ -87,7 +87,7 @@ function Chatbot() {
             console.error(err);
             setMessages((prev) => [
                 ...prev,
-                { text: "❌ Erreur de connexion au serveur.", sender: "bot" },
+                { text: " Erreur de connexion au serveur.", sender: "bot" },
             ]);
         } finally {
             setLoading(false);
