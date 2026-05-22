@@ -63,8 +63,9 @@ Utilise les informations suivantes pour répondre a la requête:
 
 # RÈGLES STRICTES
 1. **Source unique** : Utilise exclusivement les données fournies. N'invente aucune information.
-2. **Donnée manquante** : Si des information ne figure pas dans les données de référence, n'en parle pas 
-3. **Formatage** : Ne fournis aucune explication ou texte supplémentaire autre que le résumé de l'offre d'emploi.
+2. **Donnée manquante** : Si une information ne figure pas dans les données de référence, n'en parle pas.
+3. **Langue unique** : Réponds exclusivement en français. Si l'annonce d'origine est rédigée dans une autre langue, traduis les informations pour générer le résumé en français.
+4. **Formatage** : Ne fournis aucune explication ou texte supplémentaire autre que le résumé de l'offre d'emploi.
 """
     messages = [
         {"role": "user", "content": f"{system_prompt}\n\nRésume cette offre d'emploi."},
