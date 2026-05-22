@@ -148,13 +148,14 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                         <div className="text-xl font-bold text-white">{job.title}</div>
                         {!!job.premium && (
                             <span className="flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">
-                                ★ Premium
+                                Premium
                             </span>
                         )}
                     </div>
                     <div className="text-gray-400 mt-1">{companyDisplay}</div>
                 </div>
                 <div className="flex flex-col gap-1">
+                    <div className="flex flex-row items-center gap-4 mt-4">
                     <button
                         className={`inline-block w-fit rounded-[10px] px-5 py-2 transition-colors text-sm font-medium disabled:opacity-50 ${isFavorite
                                 ? "bg-[#3a1212] text-white hover:bg-[#5a1a1a]"
@@ -168,7 +169,10 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                     {favMessage && (
                         <span className="text-xs text-gray-400">{favMessage}</span>
                     )}
-                    <AITipsButton job={job} />
+
+                        <AITipsButton job={job} />
+
+                    </div>
                 </div>
             </div>
 
