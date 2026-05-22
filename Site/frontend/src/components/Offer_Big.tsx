@@ -115,7 +115,7 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                             className="text-white/40 hover:text-white text-xl leading-none transition-colors"
                             aria-label="Fermer"
                         >
-                            ×
+                            
                         </button>
                     </div>
                     <p className="text-gray-400 text-sm">
@@ -143,7 +143,6 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                 <div>
                     <div className="flex items-center gap-2 flex-wrap">
                         <div className="text-xl font-bold text-white">{job.title}</div>
-                        {/* BADGE PREMIUM */}
                         {!!job.premium && (
                             <span className="flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">
                                 ★ Premium
