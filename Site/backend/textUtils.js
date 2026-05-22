@@ -64,7 +64,7 @@ async function translateToFr(text, sourceLang = "auto") {
 
     if (!response.ok) {
       const err = await response.text();
-      console.warn(`⚠️  LibreTranslate HTTP ${response.status}: ${err.slice(0, 120)}`);
+      console.warn(`  LibreTranslate HTTP ${response.status}: ${err.slice(0, 120)}`);
       return text;
     }
 
@@ -72,7 +72,7 @@ async function translateToFr(text, sourceLang = "auto") {
     return data.translatedText || text;
 
   } catch (err) {
-    // console.warn(`⚠️  LibreTranslate indisponible (${err.message}) — texte original conservé`);
+    // console.warn(`  LibreTranslate indisponible (${err.message}) — texte original conservé`);
     return text;
   }
 }
