@@ -87,10 +87,12 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
 
     const salaryText = (() => {
         if (!job.salaryMin && !job.salaryMax) return null;
-        const currency = job.salaryCurrency ?? "€";
-        const recurrence = job.salaryRecurrence ?? "an";
-        if (job.salaryMin && job.salaryMax) return `${job.salaryMin.toLocaleString()} – ${job.salaryMax.toLocaleString()} ${currency} / ${recurrence}`;
-        if (job.salaryMaxParYear) return `Jusqu'à ${job.salaryMaxParYear.toLocaleString()} ${currency} / an`;
+        const cur = job.salaryCurrency === "EUR" ? "€" : (job.salaryCurrency ?? "€");
+        const fmt = (v: number) => `${v}k${cur}`;
+        const rec = job.salaryRecurrence === "yearly" ? "/ an" : job.salaryRecurrence === "monthly" ? "/ mois" : "";
+        if (job.salaryMin && job.salaryMax) return `${fmt(job.salaryMin)} – ${fmt(job.salaryMax)} ${rec}`.trim();
+        if (job.salaryMin) return `Dès ${fmt(job.salaryMin)} ${rec}`.trim();
+        if (job.salaryMax) return `Jusqu'à ${fmt(job.salaryMax)} ${rec}`.trim();
         return null;
     })();
 
