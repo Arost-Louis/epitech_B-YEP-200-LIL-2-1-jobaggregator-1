@@ -259,8 +259,8 @@ router.get("/:id/resume", auth, (req, res) => {
     const jobId = parseInt(req.params.id, 10);
     if (isNaN(jobId)) return res.status(400).json({ error: "ID invalide" });
 
-    const filePath = path.join(RESUM_CACHE_DIR, `${jobId}.txt`);
-    if (!filePath.startsWith(RESUM_CACHE_DIR)) {
+    const filePath = path.join(RESUM_CACHE_PATH, `${jobId}.txt`);
+    if (!filePath.startsWith(RESUM_CACHE_PATH)) {
         return res.status(400).json({ error: "ID invalide" });
     }
 
