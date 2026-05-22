@@ -76,6 +76,16 @@ services:
     volumes:
         - resum_cache:/Site/backend/ai/job
 
+  ai-tips-service:
+    build:
+      context: ./Site/backend/ai
+      dockerfile: Dockerfile.tips
+    ports:
+      - "5001:5001"
+    restart: always
+    env_file:
+      - .env
+
 volumes:
   db_data:
   resum_cache:
