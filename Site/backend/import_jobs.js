@@ -7,13 +7,9 @@ const { cleanText, processField, processProfession } = require("./textUtils");
 const API_KEY = process.env.API_KEY;
 const BASE_URL = process.env.API_URL;
 
-const IMPORT_INTERVAL_MINUTES = parseInt(
-  process.env.IMPORT_INTERVAL_MINUTES || "30",
-);
+const TRANSLATION_BATCH_SIZE = parseInt(process.env.TRANSLATION_BATCH_SIZE || "1");
 
-const TRANSLATION_BATCH_SIZE = parseInt(
-  process.env.TRANSLATION_BATCH_SIZE || "10",
-);
+const TRANSLATION_BATCH_SIZE = parseInt(process.env.TRANSLATION_BATCH_SIZE || "1");
 
 const NOISE_PATTERN = /^[\s\-_=/|\\.*#]{3,}$|^\/{2,}[-=_*]{2,}\/{0,2}$/;
 
@@ -182,7 +178,7 @@ async function translatePendingJobs(connection) {
 
     if (rows.length === 0) break;
 
-    console.log(`  📦 Batch traduction : ${rows.length} offre(s)`);
+    //console.log(`  📦 Batch traduction : ${rows.length} offre(s)`);
 
     await Promise.all(
       rows.map(async (row) => {

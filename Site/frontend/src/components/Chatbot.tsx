@@ -92,7 +92,7 @@ function Chatbot() {
 
     return (
         <div
-            className={`flex flex-col fixed bottom-5 left-5 overflow-hidden shadow-lg transition-all duration-300
+            className={`flex flex-col fixed bottom-5 left-5 overflow-hidden shadow-lg transition-all duration-300 z-50
             ${isOpen
                 ? "bg-white w-80 h-[500px] rounded-2xl"
                 : "bg-white w-16 h-16 rounded-full items-center justify-center cursor-pointer"
