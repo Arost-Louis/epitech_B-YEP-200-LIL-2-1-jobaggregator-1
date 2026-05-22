@@ -9,8 +9,6 @@ const BASE_URL = process.env.API_URL;
 
 const TRANSLATION_BATCH_SIZE = parseInt(process.env.TRANSLATION_BATCH_SIZE || "1");
 
-const TRANSLATION_BATCH_SIZE = parseInt(process.env.TRANSLATION_BATCH_SIZE || "1");
-
 const NOISE_PATTERN = /^[\s\-_=/|\\.*#]{3,}$|^\/{2,}[-=_*]{2,}\/{0,2}$/;
 
 const TEMPLATE_PATTERNS = [
