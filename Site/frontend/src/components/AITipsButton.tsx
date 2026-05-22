@@ -39,7 +39,7 @@ export default function AITipsButton({ job }: { job: JobOffer }) {
     <>
       <button 
         onClick={handleGetTips}
-        className="flex items-center gap-2 bg-purple-600/20 border border-purple-500/50 hover:bg-purple-600/40 text-purple-200 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+        className="flex w-fit items-center gap-2 bg-purple-600/20 border border-purple-500/50 hover:bg-purple-600/40 text-purple-200 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
       >
         Conseils IA
       </button>
