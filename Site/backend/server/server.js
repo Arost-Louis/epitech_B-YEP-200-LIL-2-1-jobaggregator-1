@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 const mysql = require("mysql2");
 const userRoutes = require("../routes/user.js");
 const jobRoutes = require("../routes/job.js");
@@ -90,6 +91,9 @@ app.get("/version", (req, res) => {
   res.json({ version: process.env.APP_VERSION || "unknown" });
 });
 
+
+const resumCacheDir = process.env.RESUM_CACHE_PATH || path.join(__dirname, "../../../resum_cache");
+app.use("/resum-cache", express.static(resumCacheDir));
 
 app.use("/", userRoutes);
 app.use("/jobs", jobRoutes);

@@ -26,6 +26,9 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
     const [favLoading, setFavLoading] = useState(false);
     const [favMessage, setFavMessage] = useState<string | null>(null);
     const [showLoginPopup, setShowLoginPopup] = useState(false);
+    const [resumeText, setResumeText] = useState<string | null>(null);
+    const [resumeLoading, setResumeLoading] = useState(false);
+    const [resumeError, setResumeError] = useState<string | null>(null);
 
     useEffect(() => {
         if (!job) return;
@@ -196,7 +199,7 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                 </div>
             )}
 
-            <div className={`flex flex-col flex-1 px-5 py-4 rounded-bl-[10px] rounded-br-[10px] ${standalone ? "" : "overflow-y-auto"}`}>
+            <div className={`flex flex-col flex-1 px-5 py-4 ${standalone ? "" : "overflow-y-auto"}`}>
                 {job.descriptionPreview ? (
                     <div
                         className="prose prose-invert prose-sm max-w-none
@@ -210,6 +213,41 @@ function Offer_Big({ job, standalone = false }: OfferBigProps) {
                 ) : (
                     <p className="text-gray-500 text-sm italic">Aucune description disponible.</p>
                 )}
+            </div>
+
+            <div className="border-t border-gray-700 rounded-bl-[10px] rounded-br-[10px] p-5 flex flex-col gap-3">
+                {resumeText && (
+                    <p className="text-gray-300 text-sm whitespace-pre-wrap">{resumeText}</p>
+                )}
+                {resumeError && (
+                    <p className="text-red-400 text-xs">{resumeError}</p>
+                )}
+                <div className="flex justify-end">
+                    <button
+                        disabled={resumeLoading}
+                        onClick={async () => {
+                            if (!job) return;
+                            setResumeLoading(true);
+                            setResumeError(null);
+                            try {
+                                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/${import.meta.env.RESUM_CACHE_PATH}/${job.id}.txt`);
+                                if (res.status === 404) {
+                                    setResumeError("Aucun résumé disponible pour cette offre.");
+                                    return;
+                                }
+                                if (!res.ok) throw new Error();
+                                setResumeText((await res.text()).trim());
+                            } catch {
+                                setResumeError("Impossible de récupérer le résumé.");
+                            } finally {
+                                setResumeLoading(false);
+                            }
+                        }}
+                        className="bg-[#123739] text-white rounded-lg px-4 py-2 text-sm hover:bg-[#1a5558] transition-colors disabled:opacity-50"
+                    >
+                        {resumeLoading ? "Chargement…" : "Créer un résumé"}
+                    </button>
+                </div>
             </div>
         </div>
         </>

@@ -33,6 +33,7 @@ services:
       - ./filter.js:/app/filter.js
       - ./jobs.json:/app/jobs.json
       - /app/node_modules
+      - ./resum_cache:/resum_cache
   frontend:
     build:
       context: ./Site/frontend
@@ -74,9 +75,8 @@ services:
     depends_on:
       - backend
     volumes:
-        - resum_cache:/Site/backend/ai/job
+        - ./resum_cache:/Site/backend/ai/job
 
 volumes:
   db_data:
-  resum_cache:
 
