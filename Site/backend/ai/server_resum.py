@@ -64,9 +64,9 @@ Utilise les informations suivantes pour répondre a la requête:
 2. **Donnée manquante** : Si des information ne figure pas dans les données de référence, n'en parle pas 
 3. **Formatage** : Ne fournis aucune explication ou texte supplémentaire autre que le résumé de l'offre d'emploi.
 """
-messages = [
-    {"role": "user", "content": f"{system_prompt}\n\nRésume cette offre d'emploi."},
-]
+    messages = [
+        {"role": "user", "content": f"{system_prompt}\n\nRésume cette offre d'emploi."},
+    ]
 
 
     payload = json.dumps({
